@@ -1,5 +1,4 @@
-﻿using CatalogService.Domain.Models;
-using CatalogService.Domain.ValueObjects;
+﻿using CatalogService.Domain.ValueObjects;
 using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Enums.Products;
 
@@ -13,7 +12,7 @@ public sealed record ProductSubmittedForPublishDomainEvent(
     bool CanEditContent,
     bool CanEditOperationalData,
     ProductStatus ProductStatus,
-    List<ProductSuspensionReason> SuspensionReasons,
+    IReadOnlyList<SuspensionReason> SuspensionReasons,
     RejectionReason? RejectionReason,
     DateTimeOffset? SubmittedForPublishApprovalAt,
     bool IsVisiblePublicly,

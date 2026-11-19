@@ -1,5 +1,4 @@
-﻿using CatalogService.Application.Features.IntegrationEventHandlers.VendorSnapshot.UpdateVendorSnapshot;
-using CatalogService.Application.Interfaces.Data;
+﻿using CatalogService.Application.Interfaces.Data;
 using CatalogService.Application.Interfaces.Jobs;
 using CatalogService.Application.Interfaces.Metrics;
 using CatalogService.Domain.Exceptions;
@@ -9,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using migApp.Shared.Domain.ValueObjects;
 
-namespace CatalogService.Application.Features.IntegrationEventHandlers.VendorSnapshot.UpdateVendorMarkets;
+namespace CatalogService.Application.Features.IntegrationEventHandlers.VendorSnapshot.UpdateVendorSnapshotMarkets;
 
 public sealed class UpdateVendorSnapshotMarketsCommandHandler(
     IAppDbContext context,

@@ -122,6 +122,7 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     VendorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     BrandId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProductStatus = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    SuspensionReasons = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CurrentSubmissionId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     SubmittedForPublishApprovalAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
                     ApprovedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
@@ -257,28 +258,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     table.PrimaryKey("PK_ProductAttributes", x => x.Id);
                     table.ForeignKey(
                         name: "FK_ProductAttributes_Products_ProductId",
-                        column: x => x.ProductId,
-                        principalSchema: "catalog_write",
-                        principalTable: "Products",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ProductSuspensionReasons",
-                schema: "catalog_write",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Reason = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ProductId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ProductSuspensionReasons", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_ProductSuspensionReasons_Products_ProductId",
                         column: x => x.ProductId,
                         principalSchema: "catalog_write",
                         principalTable: "Products",
@@ -449,12 +428,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
                 columns: new[] { "VendorId", "ProductStatus" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ProductSuspensionReasons_ProductId",
-                schema: "catalog_write",
-                table: "ProductSuspensionReasons",
-                column: "ProductId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_ProductTags_ProductId",
                 schema: "catalog_write",
                 table: "ProductTags",
@@ -501,10 +474,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "ProductAttributeVariableValues",
-                schema: "catalog_write");
-
-            migrationBuilder.DropTable(
-                name: "ProductSuspensionReasons",
                 schema: "catalog_write");
 
             migrationBuilder.DropTable(

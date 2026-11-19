@@ -51,8 +51,8 @@ public sealed class Product : AggregateRoot
 
     public ProductStatus ProductStatus { get; private set; } = ProductStatus.Draft;
 
-    private readonly HashSet<ProductSuspensionReason> _suspensionReasons = [];
-    public IReadOnlyCollection<ProductSuspensionReason> SuspensionReasons => _suspensionReasons;
+    private readonly List<SuspensionReason> _suspensionReasons = [];
+    public IReadOnlyCollection<SuspensionReason> SuspensionReasons => _suspensionReasons;
 
     public Guid? CurrentSubmissionId { get; private set; }
     public DateTimeOffset? SubmittedForPublishApprovalAt { get; private set; } 
@@ -384,7 +384,7 @@ public sealed class Product : AggregateRoot
         if (_markets.Count == 0 && ProductStatus == ProductStatus.Published)
             return Suspend(
                 new ProductSuspendContext(CanEditOperationalData),
-                new ProductSuspensionReason(SuspensionReason.VendorMarketsRestricted),
+                SuspensionReason.VendorMarketsRestricted,
                 now);
 
         return Ok();
@@ -622,10 +622,13 @@ public sealed class Product : AggregateRoot
 
     public IResult Suspend(
         ProductSuspendContext ctx,
-        ProductSuspensionReason reason,
+        SuspensionReason reason,
         DateTimeOffset now)
     {
         if (ProductStatus != ProductStatus.Published && ProductStatus != ProductStatus.Suspended)
+            return Ok();
+
+        if (_suspensionReasons.Contains(reason))
             return Ok();
 
         var result = ProductSuspendSpecification.Spec.IsSatisfiedBy(ctx);
@@ -659,7 +662,7 @@ public sealed class Product : AggregateRoot
 
     public IResult TryRestore(
         ProductTryRestoreContext ctx,
-        ProductSuspensionReason reason,
+        SuspensionReason reason,
         DateTimeOffset now)
     {
         if (ProductStatus != ProductStatus.Suspended)
@@ -669,7 +672,8 @@ public sealed class Product : AggregateRoot
         if (result.IsFailure)
             return result;
 
-        _suspensionReasons.Remove(reason);
+        if (!_suspensionReasons.Remove(reason))
+            return Ok();
 
         if (_suspensionReasons.Count == 0)
             ProductStatus = ProductStatus.Draft;

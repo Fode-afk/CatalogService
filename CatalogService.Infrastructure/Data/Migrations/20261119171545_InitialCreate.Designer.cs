@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CatalogService.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261114124503_InitialCreate")]
+    [Migration("20261119171545_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -94,6 +94,10 @@ namespace CatalogService.Infrastructure.Data.Migrations
 
                     b.Property<DateTimeOffset?>("SubmittedForPublishApprovalAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.PrimitiveCollection<string>("SuspensionReasons")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
@@ -569,32 +573,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
                             b1.Navigation("VariableValues");
                         });
 
-                    b.OwnsMany("CatalogService.Domain.Models.ProductSuspensionReason", "SuspensionReasons", b1 =>
-                        {
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("int");
-
-                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
-
-                            b1.Property<Guid>("ProductId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<string>("Reason")
-                                .IsRequired()
-                                .HasMaxLength(100)
-                                .HasColumnType("nvarchar(100)");
-
-                            b1.HasKey("Id");
-
-                            b1.HasIndex("ProductId");
-
-                            b1.ToTable("ProductSuspensionReasons", "catalog_write");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ProductId");
-                        });
-
                     b.OwnsOne("CatalogService.Domain.ValueObjects.SeoMetadata", "SeoMetadata", b1 =>
                         {
                             b1.Property<Guid>("ProductId")
@@ -657,8 +635,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
 
                     b.Navigation("SeoMetadata")
                         .IsRequired();
-
-                    b.Navigation("SuspensionReasons");
 
                     b.Navigation("Tags");
                 });

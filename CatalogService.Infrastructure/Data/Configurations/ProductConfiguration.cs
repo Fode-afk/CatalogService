@@ -168,19 +168,6 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasConversion(new MarketConverter())
             .HasMaxLength(Market.CodeLength);
 
-        builder.OwnsMany(p => p.SuspensionReasons, s =>
-        {
-            s.WithOwner().HasForeignKey("ProductId");
-            s.ToTable("ProductSuspensionReasons", Schemas.CatalogWrite);
-
-            s.Property<int>("Id");
-            s.HasKey("Id");
-
-            s.Property(x => x.Reason)
-                .HasConversion<string>()
-                .HasMaxLength(100);
-        });
-
         builder.Property(p => p.RejectionReason)
             .HasMaxLength(RejectionReason.MaxLength)
             .HasConversion(
@@ -193,13 +180,16 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
                 value => value != null ? value.Value : null,
                 value => value != null ? BlockReason.Create(value).Value : null);
 
+        builder.PrimitiveCollection(x => x.SuspensionReasons)
+            .HasField("_suspensionReasons")
+            .ElementType()
+            .HasConversion<string>()
+            .HasMaxLength(100);
+
         builder.Navigation(p => p.Tags)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.Navigation(p => p.Attributes)
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
-
-        builder.Navigation(p => p.SuspensionReasons)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.Property(x => x.RowVersion)

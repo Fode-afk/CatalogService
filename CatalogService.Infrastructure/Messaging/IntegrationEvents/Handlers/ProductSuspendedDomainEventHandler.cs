@@ -15,7 +15,7 @@ public sealed class ProductSuspendedDomainEventHandler(IPublishEndpoint publish)
             notification.CanEditContent,
             notification.CanEditOperationalData,
             notification.ProductStatus,
-            [..notification.SuspensionReasons.Select(r => r.Reason)],
+            [.. notification.SuspensionReasons],
             notification.IsVisiblePublicly,
             notification.Version), cancellationToken);
 }

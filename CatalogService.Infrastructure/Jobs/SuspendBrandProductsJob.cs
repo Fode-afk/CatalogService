@@ -1,7 +1,6 @@
 ﻿using CatalogService.Application.Interfaces.Data;
 using CatalogService.Application.Interfaces.Jobs;
 using CatalogService.Domain.Contexts;
-using CatalogService.Domain.Models;
 using migApp.Shared.Enums.Products;
 using Microsoft.EntityFrameworkCore;
 using CatalogService.Application.Interfaces.Metrics;
@@ -22,7 +21,7 @@ internal sealed class SuspendBrandProductsJob(
             .AsNoTracking()
             .FirstOrDefaultAsync(b => b.BrandId == brandId, cancellationToken); 
 
-        var suspensionReason = new ProductSuspensionReason(SuspensionReason.BrandDeactivated);
+        var suspensionReason = SuspensionReason.BrandDeactivated;
         const int batchSize = 100;
         var processedIds = new HashSet<Guid>();
 
@@ -47,7 +46,7 @@ internal sealed class SuspendBrandProductsJob(
                         timeProvider.GetUtcNow());
 
                     if (result.IsSuccess)
-                        metrics.RecordProductSuspended(suspensionReason.Reason.ToString());
+                        metrics.RecordProductSuspended(suspensionReason.ToString());
                     else
                         logger.ProductSuspendFailed(product.Id, result.Error.Message);
                 }

@@ -1,5 +1,4 @@
-﻿using CatalogService.Domain.Models;
-using migApp.Shared.Domain.Primitives;
+﻿using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Enums.Products;
 
 namespace CatalogService.Domain.DomainEvents;
@@ -11,6 +10,6 @@ public sealed record ProductArchivedDomainEvent(
     bool CanEditContent,
     bool CanEditOperationalData,
     ProductStatus ProductStatus,
-    List<ProductSuspensionReason> SuspensionReasons,
+    IReadOnlyList<SuspensionReason> SuspensionReasons,
     bool IsVisiblePublicly,
     long Version) : IDomainEvent;
