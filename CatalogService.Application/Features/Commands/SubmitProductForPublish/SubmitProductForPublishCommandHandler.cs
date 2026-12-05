@@ -6,20 +6,19 @@ using CatalogService.Domain.Specifications.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Application.Features.Commands.SubmitProductForPublish;
 
 public sealed class SubmitProductForPublishCommandHandler(
     IAppDbContext context,
-    TimeProvider timeProvider) : IRequestHandler<SubmitProductForPublishCommand, IResult<ProductWriteAck>>
+    TimeProvider timeProvider) : IRequestHandler<SubmitProductForPublishCommand, Result<ProductWriteAck>>
 {
-    public async Task<IResult<ProductWriteAck>> Handle(SubmitProductForPublishCommand request, CancellationToken cancellationToken)
+    public async Task<Result<ProductWriteAck>> Handle(SubmitProductForPublishCommand request, CancellationToken cancellationToken)
     {
         var product = await context.Products
             .FirstOrDefaultAsync(c => c.Id == request.ProductId, cancellationToken);
         if (product == null)
-            return Fail<ProductWriteAck>(ProductErrors.NotFound());
+            return ProductErrors.NotFound();
 
         var ownershipCtx = new ProductVendorOwnershipContext(
             request.VendorId,
@@ -27,32 +26,32 @@ public sealed class SubmitProductForPublishCommandHandler(
 
         var ownershipResult = ProductBelongsToVendorSpec.Instance.IsSatisfiedBy(ownershipCtx);
         if (ownershipResult.IsFailure)
-            return Fail<ProductWriteAck>(ownershipResult.Error);
+            return ownershipResult.Error;
 
         var vendorSnapshot = await context.VendorSnapshots
             .AsNoTracking()
             .FirstOrDefaultAsync(v => v.VendorId == request.VendorId, cancellationToken);
         if (vendorSnapshot == null)
-            return Fail<ProductWriteAck>(VendorSnapshotErrors.NotFound());
+            return VendorSnapshotErrors.NotFound();
 
         var categorySnapshot = await context.CategorySnapshots
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.CategoryId == product.CategoryId, cancellationToken);
         if (categorySnapshot == null)
-            return Fail<ProductWriteAck>(CategorySnapshotErrors.NotFound());
+            return CategorySnapshotErrors.NotFound();
 
         var brandSnapshot = await context.BrandSnapshots
             .AsNoTracking()
             .FirstOrDefaultAsync(b => b.BrandId == product.BrandId, cancellationToken);
         if (brandSnapshot == null)
-            return Fail<ProductWriteAck>(BrandSnapshotErrors.NotFound());
+            return BrandSnapshotErrors.NotFound();
 
         var variationSnapshots = await context.ProductVariantSnapshots
             .AsNoTracking()
             .Where(v => v.ProductId == product.Id)
             .ToListAsync(cancellationToken);
         if (variationSnapshots.Count == 0)
-            return Fail<ProductWriteAck>(ProductErrors.NoVariations());
+            return ProductErrors.NoVariations();
 
         var variantIds = variationSnapshots.Select(v => v.ProductVariantId).ToList();
         var productMarkets = product.Markets.ToList();
@@ -95,10 +94,10 @@ public sealed class SubmitProductForPublishCommandHandler(
             ctx,
             timeProvider.GetUtcNow());
         if (result.IsFailure)
-            return Fail<ProductWriteAck>(result.Error);
+            return result.Error;
 
         await context.SaveChangesAsync(cancellationToken);
 
-        return Ok(new ProductWriteAck(product.Id, product.Version));
+        return new ProductWriteAck(product.Id, product.Version);
     }
 }

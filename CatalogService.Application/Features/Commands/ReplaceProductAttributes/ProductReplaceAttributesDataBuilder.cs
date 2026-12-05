@@ -4,13 +4,12 @@ using CatalogService.Domain.Snapshots;
 using CatalogService.Domain.ValueObjects;
 using migApp.Shared.Domain.Errors;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Application.Features.Commands.ReplaceProductAttributes;
 
 internal static class ProductReplaceAttributesDataBuilder
 {
-    public static IResult<List<ProductAttribute>> Build(
+    public static Result<List<ProductAttribute>> Build(
         ReplaceProductAttributesCommand request,
         List<CharacteristicSnapshot> characteristicSnapshots)
     {
@@ -65,15 +64,14 @@ internal static class ProductReplaceAttributesDataBuilder
 
         if (errors.Count > 0)
         {
-            return Fail<List<ProductAttribute>>(
-                Error.Validation(
-                    CommonErrorCodes.ValidationFailed,
-                    new Dictionary<string, object>
-                    {
-                        ["Errors"] = errors.Select(e => e.Code).ToList()
-                    }));
+            return Error.Validation(
+                CommonErrorCodes.ValidationFailed,
+                new Dictionary<string, object>
+                {
+                    ["Errors"] = errors.Select(e => e.Code).ToList()
+                });
         }
 
-        return Ok(attributes);
+        return attributes;
     }
 }

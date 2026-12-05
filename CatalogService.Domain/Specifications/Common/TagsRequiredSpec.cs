@@ -1,19 +1,15 @@
 ﻿using CatalogService.Domain.Abstractions;
 using CatalogService.Domain.Errors;
-using CatalogService.Domain.Specifications.Base;
+using migApp.Shared.Domain.Specifications.Base;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.Specifications.Common;
 
 internal sealed class TagsRequiredSpec<T> : Specification<T>
     where T : ITagsContext
 {
-    public override IResult IsSatisfiedBy(T ctx)
-    {
-        if (ctx.Tags.Count == 0)
-            return Fail(ProductErrors.TagsRequired());
-
-        return Ok();
-    }
+    public override Result IsSatisfiedBy(T ctx) =>
+        ctx.Tags.Count == 0
+            ? ProductErrors.TagsRequired()
+            : Result.Ok();
 }

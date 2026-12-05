@@ -25,19 +25,20 @@ public sealed class UpdateVendorSnapshotCommandHandler(
             throw new SnapshotNotFoundException("Vendor", request.VendorId);
         }
 
-        if (request.Version <= snapshot.Version)
-        {
-            metrics.RecordSnapshotOutdated(nameof(UpdateVendorSnapshotCommand));
-            return;
-        }
-
         var isActiveChanged = snapshot.IsActive != request.IsActive;
 
         await using var transaction = await context.BeginTransactionAsync(cancellationToken);
 
-        snapshot.IsActive = request.IsActive;
-        snapshot.UpdatedAt = timeProvider.GetUtcNow();
-        snapshot.Version = request.Version;
+        var applied = snapshot.TryApply(
+            request.IsActive,
+            timeProvider.GetUtcNow(),
+            request.Version);
+
+        if (!applied)
+        {
+            metrics.RecordSnapshotOutdated(nameof(UpdateVendorSnapshotCommand));
+            return;
+        }
 
         await context.SaveChangesAsync(cancellationToken);
 

@@ -6,20 +6,19 @@ using CatalogService.Domain.Specifications.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Application.Features.Commands.ReplaceProductAttributes;
 
 public sealed class ReplaceProductAttributesCommandHandler(
     IAppDbContext context,
-    TimeProvider timeProvider) : IRequestHandler<ReplaceProductAttributesCommand, IResult<ProductWriteAck>>
+    TimeProvider timeProvider) : IRequestHandler<ReplaceProductAttributesCommand, Result<ProductWriteAck>>
 {
-    public async Task<IResult<ProductWriteAck>> Handle(ReplaceProductAttributesCommand request, CancellationToken cancellationToken)
+    public async Task<Result<ProductWriteAck>> Handle(ReplaceProductAttributesCommand request, CancellationToken cancellationToken)
     {
         var product = await context.Products
             .FirstOrDefaultAsync(p => p.Id == request.ProductId, cancellationToken);
         if (product == null)
-            return Fail<ProductWriteAck>(ProductErrors.NotFound());
+            return ProductErrors.NotFound();
 
         var ownershipCtx = new ProductVendorOwnershipContext(
             request.VendorId,
@@ -27,13 +26,13 @@ public sealed class ReplaceProductAttributesCommandHandler(
 
         var ownershipResult = ProductBelongsToVendorSpec.Instance.IsSatisfiedBy(ownershipCtx);
         if (ownershipResult.IsFailure)
-            return Fail<ProductWriteAck>(ownershipResult.Error);
+            return ownershipResult.Error;
 
         var vendorSnapshot = await context.VendorSnapshots
            .AsNoTracking()
            .FirstOrDefaultAsync(v => v.VendorId == request.VendorId, cancellationToken);
         if (vendorSnapshot == null)
-            return Fail<ProductWriteAck>(VendorSnapshotErrors.NotFound());
+            return VendorSnapshotErrors.NotFound();
 
         var characteristicIds = request.Attributes.Keys.ToList();
         var characteristicSnapshots = await context.CharacteristicSnapshots
@@ -43,11 +42,11 @@ public sealed class ReplaceProductAttributesCommandHandler(
                 characteristicIds.Contains(c.CharacteristicId))
             .ToListAsync(cancellationToken);
         if (characteristicSnapshots.Count == 0)
-            return Fail<ProductWriteAck>(CharacteristicSnapshotErrors.NotFound());
+            return CharacteristicSnapshotErrors.NotFound();
 
         var buildResult = ProductReplaceAttributesDataBuilder.Build(request, characteristicSnapshots);
         if (buildResult.IsFailure)
-            return Fail<ProductWriteAck>(buildResult.Error);
+            return buildResult.Error;
 
         var ctx = new ProductAttributesReplaceContext(
             vendorSnapshot.IsActive,
@@ -58,10 +57,10 @@ public sealed class ReplaceProductAttributesCommandHandler(
             ctx,
             timeProvider.GetUtcNow());
         if (result.IsFailure)
-            return Fail<ProductWriteAck>(result.Error);
+            return result.Error;
 
         await context.SaveChangesAsync(cancellationToken);
 
-        return Ok(new ProductWriteAck(product.Id, product.Version));
+        return new ProductWriteAck(product.Id, product.Version);
     }
 }

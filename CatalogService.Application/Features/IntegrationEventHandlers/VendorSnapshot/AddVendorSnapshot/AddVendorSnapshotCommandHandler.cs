@@ -36,15 +36,14 @@ public sealed class AddVendorSnapshotCommandHandler(
             markets.Add(marketResult.Value);
         }
 
-        context.VendorSnapshots.Add(
-            new Domain.Snapshots.VendorSnapshot
-            {        
-                VendorId = request.VendorId,
-                IsActive = request.IsActive,
-                Markets = markets,
-                UpdatedAt = timeProvider.GetUtcNow(),
-                Version = request.Version
-            });
+        var vendor = new Domain.Snapshots.VendorSnapshot(
+            request.VendorId,
+            request.IsActive,
+            markets,
+            timeProvider.GetUtcNow(),
+            request.Version);
+
+        context.VendorSnapshots.Add(vendor);
 
         await context.SaveChangesAsync(cancellationToken);
     }

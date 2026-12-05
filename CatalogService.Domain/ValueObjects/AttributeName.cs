@@ -1,32 +1,28 @@
 ﻿using CatalogService.Domain.Errors;
-using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.ValueObjects;
 
-public sealed class AttributeName : ValueObject
+public sealed record AttributeName
 {
-    public static int MaxLength => 100;
+    public const int MaxLength = 100;
 
     public string Value { get; }
 
     private AttributeName(string value) => Value = value;
 
-    public static IResult<AttributeName> Create(string value)
+    public static Result<AttributeName> Create(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            return Fail<AttributeName>(AttributeNameErrors.NullOrEmpty());
+            return AttributeNameErrors.NullOrEmpty();
 
         value = value.Trim();
 
         if (value.Length > MaxLength)
-            return Fail<AttributeName>(AttributeNameErrors.TooLong(MaxLength));
+            return AttributeNameErrors.TooLong(MaxLength);
 
-        return Ok(new AttributeName(value));
+        return new AttributeName(value);
     }
-
-    public override IEnumerable<object> GetAtomicValues() => [Value];
 
     public override string ToString() => Value;
     public static implicit operator string(AttributeName attributeName) => attributeName.ToString();

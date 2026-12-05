@@ -1,29 +1,27 @@
 ﻿using CatalogService.Domain.Errors;
-using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.ValueObjects;
 
-public sealed class SeoKeywords : ValueObject
+public sealed record SeoKeywords
 {
-    public static int MaxLength => 500;
+    public const int MaxLength = 500;
 
     public string Value { get; }
 
     private SeoKeywords(string value) => Value = value;
 
-    public static IResult<SeoKeywords> Create(string value)
+    public static Result<SeoKeywords> Create(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            return Fail<SeoKeywords>(SeoKeywordsErrors.NullOrEmpty());
+            return SeoKeywordsErrors.NullOrEmpty();
 
         value = NormalizeKeywords(value);
 
         if (value.Length > MaxLength)
-            return Fail<SeoKeywords>(SeoKeywordsErrors.TooLong(MaxLength));
+            return SeoKeywordsErrors.TooLong(MaxLength);
 
-        return Ok(new SeoKeywords(value));
+        return new SeoKeywords(value);
     }
 
     private static string NormalizeKeywords(string value)
@@ -35,8 +33,6 @@ public sealed class SeoKeywords : ValueObject
 
         return string.Join(", ", keywords);
     }
-
-    public override IEnumerable<object> GetAtomicValues() => [Value];
 
     public override string ToString() => Value;
     public static implicit operator string(SeoKeywords seoKeywords) => seoKeywords.ToString();

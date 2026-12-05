@@ -9,11 +9,10 @@ using migApp.Shared.Domain.ValueObjects;
 using migApp.Shared.Enums.Characteristics;
 using migApp.Shared.Enums.Products;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.Models;
 
-public sealed class Product : AggregateRoot
+public sealed class Product : AggregateRoot, IVersioned
 {
     private Product() : base(Guid.Empty) { }
 
@@ -105,7 +104,9 @@ public sealed class Product : AggregateRoot
     private readonly HashSet<Market> _markets = [];
     public IReadOnlyCollection<Market> Markets => _markets;
 
-    public static IResult<Product> Create(
+    public long Version { get; private set; } = 0;
+
+    public static Result<Product> Create(
         ProductCreationContext ctx,
         ProductCreationData data,
         Guid vendorId,
@@ -115,7 +116,7 @@ public sealed class Product : AggregateRoot
     {
         var result = ProductCreationSpecification.Spec.IsSatisfiedBy(ctx);
         if (result.IsFailure)
-            return Fail<Product>(result.Error);
+            return result.Error;
 
         var product = new Product(
             Guid.NewGuid(),
@@ -145,10 +146,10 @@ public sealed class Product : AggregateRoot
             product.IsVisiblePublicly,
             product.Version));
 
-        return Ok(product);
+        return product;
     }
 
-    public IResult UpdateInfo(
+    public Result UpdateInfo(
         ProductUpdateInfoContext ctx,
         ProductUpdateInfoData data,
         Guid categoryId,
@@ -162,11 +163,11 @@ public sealed class Product : AggregateRoot
             CategoryId == categoryId &&
             BrandId == brandId &&
             SeoMetadata == data.SeoMetadata)
-            return Ok();
+            return Result.Ok();
 
         var result = ProductUpdateInfoSpecification.Spec.IsSatisfiedBy(ctx);
         if (result.IsFailure)
-            return Fail<Product>(result.Error);
+            return result.Error;
 
         Name = data.Name;
         Slug = data.Slug;
@@ -176,9 +177,8 @@ public sealed class Product : AggregateRoot
         BrandId = brandId;
         SeoMetadata = data.SeoMetadata;
         UpdatedAt = now;
-
-        IncreaseVersion();
-
+        Version++;
+        
         RaiseDomainEvent(new ProductInfoUpdatedDomainEvent(
             Id,
             CategoryId,
@@ -192,10 +192,10 @@ public sealed class Product : AggregateRoot
             CanEditOperationalData,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult ReplaceAttributes(
+    public Result ReplaceAttributes(
         ProductAttributesReplaceContext ctx,
         DateTimeOffset now)
     {
@@ -204,7 +204,7 @@ public sealed class Product : AggregateRoot
             return result;
 
         if (ctx.Attributes.SequenceEqual(Attributes))
-            return Ok();
+            return Result.Ok();
 
         _attributes.RemoveAll(a => !a.IsVariable);
 
@@ -219,18 +219,17 @@ public sealed class Product : AggregateRoot
 
         _attributes.AddRange(toAdd);
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductAttributesReplacedDomainEvent(
             Id,
             _attributes,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult AddVariantToAttributes(
+    public Result AddVariantToAttributes(
         ProductAddVariantToAttributesContext ctx,
         List<(Guid CharacteristicId, AttributeName Name, AttributeCharType CharType, AttributeGroupName? GroupName, AttributeVariableValue VariableValue)> variantValues,
         DateTimeOffset now)
@@ -266,18 +265,17 @@ public sealed class Product : AggregateRoot
         }
 
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductVariantAddedDomainEvent(
             Id,
             _attributes,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult RemoveVariantFromAttributes(
+    public Result RemoveVariantFromAttributes(
         ProductRemoveVariantFromAttributesContext ctx,
         Guid variantId,
         DateTimeOffset now)
@@ -292,18 +290,17 @@ public sealed class Product : AggregateRoot
         _attributes.RemoveAll(a => a.IsVariable && a.VariableValues.Count == 0);
 
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductVariantRemovedDomainEvent(
             Id,
             _attributes,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult ReplaceTags(
+    public Result ReplaceTags(
         ProductTagsReplaceContext ctx,
         DateTimeOffset now)
     {
@@ -312,23 +309,22 @@ public sealed class Product : AggregateRoot
             return result;
 
         if (_tags.SequenceEqual(ctx.Tags))
-            return Ok();
+            return Result.Ok();
 
         _tags.Clear();
         _tags.AddRange(ctx.Tags);
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductTagsReplacedDomainEvent(
             Id,
             _tags,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult SetMarkets(
+    public Result SetMarkets(
         ProductSetMarketsContext ctx,
         DateTimeOffset now)
     {
@@ -337,7 +333,7 @@ public sealed class Product : AggregateRoot
             return result;
 
         if (_markets.SetEquals(ctx.Markets))
-            return Ok();
+            return Result.Ok();
 
         var removed = _markets.Except(ctx.Markets).ToList();
         var added = ctx.Markets.Except(_markets).ToList();
@@ -348,8 +344,7 @@ public sealed class Product : AggregateRoot
             _markets.Add(market);
 
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductMarketsChangedDomainEvent(
             Id,
@@ -358,21 +353,20 @@ public sealed class Product : AggregateRoot
             removed,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult RestrictMarkets(IReadOnlySet<Market> vendorAllowed, DateTimeOffset now)
+    public Result RestrictMarkets(IReadOnlySet<Market> vendorAllowed, DateTimeOffset now)
     {
         var removed = _markets.Where(m => !vendorAllowed.Contains(m)).ToList();
         if (removed.Count == 0)
-            return Ok();
+            return Result.Ok();
 
         foreach (var market in removed)
             _markets.Remove(market);
 
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductMarketsChangedDomainEvent(
             Id,
@@ -387,16 +381,16 @@ public sealed class Product : AggregateRoot
                 SuspensionReason.VendorMarketsRestricted,
                 now);
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult SubmitForPublish(
+    public Result SubmitForPublish(
         ProductSubmitForPublishContext ctx,
         DateTimeOffset now)
     {
         if (ProductStatus == ProductStatus.PendingApproval ||
             ProductStatus == ProductStatus.Published)
-            return Ok();
+            return Result.Ok();
 
         var result = ProductSubmitForPublishSpecification.Spec.IsSatisfiedBy(ctx);
         if (result.IsFailure)
@@ -411,8 +405,7 @@ public sealed class Product : AggregateRoot
 
         SubmittedForPublishApprovalAt = now;
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductSubmittedForPublishDomainEvent(
             Id,
@@ -428,14 +421,14 @@ public sealed class Product : AggregateRoot
             IsVisiblePublicly,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult ApprovePublish(Guid submissionId, DateTimeOffset now)
+    public Result ApprovePublish(Guid submissionId, DateTimeOffset now)
     {
         if (ProductStatus != ProductStatus.PendingApproval ||
             CurrentSubmissionId != submissionId)
-            return Fail(ProductErrors.StaleSubmission());
+            return ProductErrors.StaleSubmission();
 
         ProductStatus = ProductStatus.Published;
 
@@ -443,8 +436,7 @@ public sealed class Product : AggregateRoot
         UpdatedAt = now;
 
         CurrentSubmissionId = null;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductPublishedDomainEvent(
             Id,
@@ -457,17 +449,17 @@ public sealed class Product : AggregateRoot
             IsVisiblePublicly,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult RejectPublish(
+    public Result RejectPublish(
         Guid submissionId,
         RejectionReason? rejectionReason,
         DateTimeOffset now)
     {
         if (ProductStatus != ProductStatus.PendingApproval ||
             CurrentSubmissionId != submissionId)
-            return Fail(ProductErrors.StaleSubmission());
+            return ProductErrors.StaleSubmission();
 
         ProductStatus = ProductStatus.Rejected;
         RejectionReason = rejectionReason;
@@ -475,8 +467,7 @@ public sealed class Product : AggregateRoot
         CurrentSubmissionId = null;
 
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductPublishRejectedDomainEvent(
             Id,
@@ -489,10 +480,10 @@ public sealed class Product : AggregateRoot
             IsVisiblePublicly,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult WithdrawPublishSubmission(
+    public Result WithdrawPublishSubmission(
         ProductWithdrawPublishSubmissionContext ctx,
         DateTimeOffset now)
     {
@@ -501,7 +492,7 @@ public sealed class Product : AggregateRoot
             return result;
 
         if (ProductStatus != ProductStatus.PendingApproval)
-            return Fail(ProductErrors.StaleSubmission());
+            return ProductErrors.StaleSubmission();
 
         ProductStatus = ProductStatus.Draft;
 
@@ -509,8 +500,7 @@ public sealed class Product : AggregateRoot
         SubmittedForPublishApprovalAt = null;
 
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductPublishSubmissionWithdrawnDomainEvent(
             Id,
@@ -522,15 +512,15 @@ public sealed class Product : AggregateRoot
             IsVisiblePublicly,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult Unpublish(
+    public Result Unpublish(
         ProductUnpublishContext ctx,
         DateTimeOffset now)
     {
         if (ProductStatus != ProductStatus.Published)
-            return Ok();
+            return Result.Ok();
 
         var result = ProductUnpublishSpecification.Spec.IsSatisfiedBy(ctx);
         if (result.IsFailure)
@@ -538,8 +528,7 @@ public sealed class Product : AggregateRoot
 
         ProductStatus = ProductStatus.Draft;
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductUnpublishedDomainEvent(
             Id,
@@ -551,16 +540,16 @@ public sealed class Product : AggregateRoot
             IsVisiblePublicly,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult Block(
+    public Result Block(
         ProductBlockContext ctx,
         BlockReason reason,
         DateTimeOffset now)
     {
         if (IsBlocked)
-            return Ok();
+            return Result.Ok();
 
         var result = ProductBlockSpecification.Spec.IsSatisfiedBy(ctx);
         if (result.IsFailure)
@@ -570,8 +559,7 @@ public sealed class Product : AggregateRoot
         BlockReason = reason;
 
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductBlockedDomainEvent(
             Id,
@@ -585,15 +573,15 @@ public sealed class Product : AggregateRoot
             IsVisiblePublicly,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult Unblock(
+    public Result Unblock(
         ProductUnblockContext ctx,
         DateTimeOffset now)
     {
         if (!IsBlocked)
-            return Ok();
+            return Result.Ok();
 
         var result = ProductUnblockSpecification.Spec.IsSatisfiedBy(ctx);
         if (result.IsFailure)
@@ -602,8 +590,7 @@ public sealed class Product : AggregateRoot
         ProductStatus = ProductStatus.Published;
         BlockReason = null;
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductUnblockedDomainEvent(
             Id,
@@ -617,19 +604,19 @@ public sealed class Product : AggregateRoot
             IsVisiblePublicly,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult Suspend(
+    public Result Suspend(
         ProductSuspendContext ctx,
         SuspensionReason reason,
         DateTimeOffset now)
     {
         if (ProductStatus != ProductStatus.Published && ProductStatus != ProductStatus.Suspended)
-            return Ok();
+            return Result.Ok();
 
         if (_suspensionReasons.Contains(reason))
-            return Ok();
+            return Result.Ok();
 
         var result = ProductSuspendSpecification.Spec.IsSatisfiedBy(ctx);
         if (result.IsFailure)
@@ -638,12 +625,11 @@ public sealed class Product : AggregateRoot
         _suspensionReasons.Add(reason);
 
         if (ProductStatus == ProductStatus.Suspended)
-            return Ok();
+            return Result.Ok();
 
         ProductStatus = ProductStatus.Suspended;
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductSuspendedDomainEvent(
             Id,
@@ -657,30 +643,29 @@ public sealed class Product : AggregateRoot
             Version));
 
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult TryRestore(
+    public Result TryRestore(
         ProductTryRestoreContext ctx,
         SuspensionReason reason,
         DateTimeOffset now)
     {
         if (ProductStatus != ProductStatus.Suspended)
-            return Ok();
+            return Result.Ok();
 
         var result = ProductTryRestoreSpecification.Spec.IsSatisfiedBy(ctx);
         if (result.IsFailure)
             return result;
 
         if (!_suspensionReasons.Remove(reason))
-            return Ok();
+            return Result.Ok();
 
         if (_suspensionReasons.Count == 0)
             ProductStatus = ProductStatus.Draft;
 
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductUnsuspendedDomainEvent(
             Id,
@@ -693,15 +678,15 @@ public sealed class Product : AggregateRoot
             IsVisiblePublicly,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult Archive(
+    public Result Archive(
         ProductArchiveContext ctx, 
         DateTimeOffset now)
     {
         if (ProductStatus == ProductStatus.Archived)
-            return Ok();
+            return Result.Ok();
 
         var result = ProductArchiveSpecification.Spec.IsSatisfiedBy(ctx);
         if (result.IsFailure)
@@ -710,8 +695,7 @@ public sealed class Product : AggregateRoot
         _suspensionReasons.Clear();
         ProductStatus = ProductStatus.Archived;
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductArchivedDomainEvent(
             Id,
@@ -724,13 +708,13 @@ public sealed class Product : AggregateRoot
             IsVisiblePublicly,
             Version));
 
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult Restore(ProductRestoreContext ctx, DateTimeOffset now)
+    public Result Restore(ProductRestoreContext ctx, DateTimeOffset now)
     {
         if (ProductStatus != ProductStatus.Archived)
-            return Ok();
+            return Result.Ok();
 
         var result = ProductRestoreSpecification.Spec.IsSatisfiedBy(ctx);
         if (result.IsFailure)
@@ -738,8 +722,7 @@ public sealed class Product : AggregateRoot
 
         ProductStatus = ProductStatus.Draft;
         UpdatedAt = now;
-
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductRestoredDomainEvent(
             Id,
@@ -751,19 +734,19 @@ public sealed class Product : AggregateRoot
             IsVisiblePublicly,
             Version));
         
-        return Ok();
+        return Result.Ok();
     }
 
-    public IResult Delete(ProductDeleteContext ctx, DateTimeOffset now)
+    public Result Delete(ProductDeleteContext ctx, DateTimeOffset now)
         => DeleteInternal(ctx, now);
 
-    public IResult ForceDelete(DateTimeOffset now)
+    public Result ForceDelete(DateTimeOffset now)
         => DeleteInternal(null, now);
 
-    private IResult DeleteInternal(ProductDeleteContext? ctx, DateTimeOffset now)
+    private Result DeleteInternal(ProductDeleteContext? ctx, DateTimeOffset now)
     {
         if (IsDeleted)
-            return Ok();
+            return Result.Ok();
 
         if (ctx is not null)
         {
@@ -777,10 +760,10 @@ public sealed class Product : AggregateRoot
         if (ProductStatus == ProductStatus.Published)
             ProductStatus = ProductStatus.Draft;
 
-        IncreaseVersion();
+        Version++;
 
         RaiseDomainEvent(new ProductDeletedDomainEvent(Id));
 
-        return Ok();
+        return Result.Ok();
     }
 }

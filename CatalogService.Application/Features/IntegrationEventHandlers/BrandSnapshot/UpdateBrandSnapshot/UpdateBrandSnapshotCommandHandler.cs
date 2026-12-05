@@ -25,23 +25,24 @@ public sealed class UpdateBrandSnapshotCommandHandler(
             throw new SnapshotNotFoundException("Brand", request.BrandId);
         }
 
-        if (request.Version <= snapshot.Version)
+        var isAssignableChanged = snapshot.IsAssignable != request.IsAssignable;
+
+        await using var transaction = await context.BeginTransactionAsync(cancellationToken);
+
+        var applied = snapshot.TryApply(
+            request.IsAssignable,
+            timeProvider.GetUtcNow(),
+            request.Version);
+
+        if (!applied)
         {
             metrics.RecordSnapshotOutdated(nameof(UpdateBrandSnapshotCommand));
             return;
         }
 
-        var IsAssignableChanged = snapshot.IsAssignable != request.IsAssignable;
-
-        await using var transaction = await context.BeginTransactionAsync(cancellationToken);
-
-        snapshot.IsAssignable = request.IsAssignable;
-        snapshot.UpdatedAt = timeProvider.GetUtcNow();
-        snapshot.Version = request.Version;
-
         await context.SaveChangesAsync(cancellationToken);
 
-        if (IsAssignableChanged)
+        if (isAssignableChanged)
             backgroundJobClient.Enqueue<ISuspendBrandProductsJob>(
                 job => job.Execute(request.BrandId, CancellationToken.None));
 

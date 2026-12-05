@@ -2,7 +2,6 @@
 using CatalogService.Domain.ValueObjects;
 using migApp.Shared.Enums.Characteristics;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.Models;
 
@@ -74,16 +73,16 @@ public sealed class ProductAttribute
         Value = null;
     }
 
-    public IResult AddVariableValue(AttributeVariableValue variableValue)
+    public Result AddVariableValue(AttributeVariableValue variableValue)
     {
         if (!IsVariable)
-            return Fail(ProductAttributeErrors.NotVariable());
+            return ProductAttributeErrors.NotVariable();
 
         if (_variableValues.Any(v => v.ValueId == variableValue.ValueId))
-            return Ok();
+            return Result.Ok();
 
         _variableValues.Add(variableValue);
-        return Ok();
+        return Result.Ok();
     }
 
     public void RemoveVariableValue(Guid variantId)
@@ -96,4 +95,4 @@ public sealed class ProductAttribute
     }
 }
 
-public sealed record AttributeVariableValue(string Value, Guid? ValueId);
+public sealed record AttributeVariableValue(string Value, Guid ValueId);

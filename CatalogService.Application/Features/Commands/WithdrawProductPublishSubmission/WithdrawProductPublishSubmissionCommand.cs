@@ -6,4 +6,4 @@ namespace CatalogService.Application.Features.Commands.WithdrawProductPublishSub
 
 public sealed record WithdrawProductPublishSubmissionCommand(
     Guid ProductId, 
-    Guid VendorId) : IRequest<IResult<ProductWriteAck>>;
+    Guid VendorId) : IRequest<Result<ProductWriteAck>>;

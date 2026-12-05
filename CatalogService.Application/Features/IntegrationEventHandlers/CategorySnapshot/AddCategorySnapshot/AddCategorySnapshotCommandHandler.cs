@@ -15,14 +15,13 @@ public sealed class AddCategorySnapshotCommandHandler(
         if (exists)
             return;
 
-        context.CategorySnapshots.Add(
-            new Domain.Snapshots.CategorySnapshot
-            {
-                CategoryId = request.CategoryId,
-                IsActive = request.IsActive,
-                UpdatedAt = timeProvider.GetUtcNow(),
-                Version = request.Version
-            });
+        var category = new Domain.Snapshots.CategorySnapshot(
+            request.CategoryId,
+            request.IsActive,
+            timeProvider.GetUtcNow(),
+            request.Version);
+
+        context.CategorySnapshots.Add(category);
 
         await context.SaveChangesAsync(cancellationToken);
     }

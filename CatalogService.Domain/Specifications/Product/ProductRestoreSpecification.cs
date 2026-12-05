@@ -1,6 +1,6 @@
 ﻿using CatalogService.Domain.Contexts;
-using CatalogService.Domain.Specifications.Base;
 using CatalogService.Domain.Specifications.Common;
+using migApp.Shared.Domain.Specifications.Base;
 
 namespace CatalogService.Domain.Specifications.Product;
 

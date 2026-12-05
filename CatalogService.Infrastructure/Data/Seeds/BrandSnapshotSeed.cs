@@ -10,24 +10,20 @@ internal static class BrandSnapshotSeed
         // ACTIVE BRANDS
         // =========================
 
-        new()
-        {
-            BrandId = Guid.Parse("10000000-0000-0000-0000-000000000001"),
-            IsAssignable = true,
-            UpdatedAt = DateTimeOffset.UtcNow.AddDays(-30),
-            Version = 1
-        },
+        new(
+            Guid.Parse("10000000-0000-0000-0000-000000000001"),
+            isAssignable: true,
+            DateTimeOffset.UtcNow.AddDays(-30),
+            1),
 
         // =========================
         // INACTIVE BRANDS
         // =========================
 
-        new()
-        {
-            BrandId = Guid.Parse("20000000-0000-0000-0000-000000000001"),
-            IsAssignable = false,
-            UpdatedAt = DateTimeOffset.UtcNow.AddDays(-5),
-            Version = 1
-        }
+        new(
+            Guid.Parse("20000000-0000-0000-0000-000000000001"),
+            isAssignable: false,
+            DateTimeOffset.UtcNow.AddDays(-5),
+            1)
     ];
 }

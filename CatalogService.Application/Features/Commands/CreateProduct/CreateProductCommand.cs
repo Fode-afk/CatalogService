@@ -16,4 +16,4 @@ public sealed record CreateProductCommand(
 
     string SeoTitle,
     string SeoDescription,
-    string SeoKeywords) : IRequest<IResult<ProductWriteAck>>;
+    string SeoKeywords) : IRequest<Result<ProductWriteAck>>;

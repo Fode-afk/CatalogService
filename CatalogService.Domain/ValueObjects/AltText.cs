@@ -1,33 +1,29 @@
 ﻿using CatalogService.Domain.Errors;
-using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.ValueObjects;
 
-public sealed class AltText : ValueObject
+public sealed record AltText
 {
-    public static int MaxLength => 200;
+    public const int MaxLength = 200;
 
     public string Value { get; }
 
     private AltText(string value) => Value = value;
 
-    public static IResult<AltText> Create(string value)
+    public static Result<AltText> Create(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            return Fail<AltText>(AltTextErrors.NullOrEmpty());
+            return AltTextErrors.NullOrEmpty();
 
         value = value.Trim();
 
         if (value.Length > MaxLength)
-            return Fail<AltText>(AltTextErrors.TooLong(MaxLength));
+            return AltTextErrors.TooLong(MaxLength);
 
-        return Ok(new AltText(value));
+        return new AltText(value);
     }
 
-    public override IEnumerable<object> GetAtomicValues() => [Value];
-
     public override string ToString() => Value;
-    public static implicit operator string(AltText altText) => altText.ToString();
+    public static implicit operator string(AltText altText) => altText.Value;
 }

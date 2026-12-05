@@ -24,9 +24,5 @@ internal sealed class CharacteristicSnapshotConfiguration : IEntityTypeConfigura
             .HasMaxLength(50);
 
         builder.HasIndex(x => x.CategoryId);
-
-        builder.Property<byte[]>("RowVersion")
-            .IsRowVersion()
-            .IsConcurrencyToken();
     }
 }

@@ -22,15 +22,16 @@ public sealed class UpdateProductVariantSnapshotCommandHandler(
             throw new SnapshotNotFoundException("ProductVariant", request.ProductVariantId);
         }
 
-        if (request.Version <= snapshot.Version)
+        var applied = snapshot.TryApply(
+            request.HasMainImage,
+            timeProvider.GetUtcNow(),
+            request.Version);
+
+        if (!applied)
         {
             metrics.RecordSnapshotOutdated(nameof(UpdateProductVariantSnapshotCommand));
             return;
         }
-
-        snapshot.HasMainImage = request.HasMainImage;
-        snapshot.UpdatedAt = timeProvider.GetUtcNow();
-        snapshot.Version = request.Version;
 
         await context.SaveChangesAsync(cancellationToken);
     }

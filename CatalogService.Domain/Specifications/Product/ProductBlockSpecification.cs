@@ -1,6 +1,6 @@
 ﻿using CatalogService.Domain.Contexts;
 using CatalogService.Domain.Errors;
-using CatalogService.Domain.Specifications.Base;
+using migApp.Shared.Domain.Specifications.Base;
 using migApp.Shared.Enums.Products;
 
 namespace CatalogService.Domain.Specifications.Product;

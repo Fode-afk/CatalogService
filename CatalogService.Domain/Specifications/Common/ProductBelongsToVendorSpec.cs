@@ -1,8 +1,7 @@
 ﻿using CatalogService.Domain.Contexts;
 using CatalogService.Domain.Errors;
-using CatalogService.Domain.Specifications.Base;
+using migApp.Shared.Domain.Specifications.Base;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.Specifications.Common;
 
@@ -10,11 +9,8 @@ public sealed class ProductBelongsToVendorSpec : Specification<ProductVendorOwne
 {
     public static readonly ProductBelongsToVendorSpec Instance = new();
 
-    public override IResult IsSatisfiedBy(ProductVendorOwnershipContext ctx)
-    {
-        if (ctx.RequestVendorId != ctx.ProductVendorId)
-            return Fail(ProductErrors.VendorMismatch());
-
-        return Ok();
-    }
+    public override Result IsSatisfiedBy(ProductVendorOwnershipContext ctx) =>
+        ctx.RequestVendorId != ctx.ProductVendorId
+            ? ProductErrors.VendorMismatch()
+            : Result.Ok();
 }

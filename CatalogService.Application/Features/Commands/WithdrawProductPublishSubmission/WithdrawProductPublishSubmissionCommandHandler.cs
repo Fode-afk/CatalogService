@@ -6,20 +6,19 @@ using CatalogService.Domain.Specifications.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Application.Features.Commands.WithdrawProductPublishSubmission;
 
 public sealed class WithdrawProductPublishSubmissionCommandHandler(
     IAppDbContext context,
-    TimeProvider timeProvider) : IRequestHandler<WithdrawProductPublishSubmissionCommand, IResult<ProductWriteAck>>
+    TimeProvider timeProvider) : IRequestHandler<WithdrawProductPublishSubmissionCommand, Result<ProductWriteAck>>
 {
-    public async Task<IResult<ProductWriteAck>> Handle(WithdrawProductPublishSubmissionCommand request, CancellationToken cancellationToken)
+    public async Task<Result<ProductWriteAck>> Handle(WithdrawProductPublishSubmissionCommand request, CancellationToken cancellationToken)
     {
         var product = await context.Products
             .FirstOrDefaultAsync(p => p.Id == request.ProductId, cancellationToken);
         if (product == null)
-            return Fail<ProductWriteAck>(ProductErrors.NotFound());
+            return ProductErrors.NotFound();
 
         var ownershipCtx = new ProductVendorOwnershipContext(
            request.VendorId,
@@ -27,23 +26,23 @@ public sealed class WithdrawProductPublishSubmissionCommandHandler(
 
         var ownershipResult = ProductBelongsToVendorSpec.Instance.IsSatisfiedBy(ownershipCtx);
         if (ownershipResult.IsFailure)
-            return Fail<ProductWriteAck>(ownershipResult.Error);
+            return ownershipResult.Error;
 
         var vendorSnapshot = await context.VendorSnapshots
             .AsNoTracking()
             .FirstOrDefaultAsync(v => v.VendorId == request.VendorId, cancellationToken);
         if (vendorSnapshot == null)
-            return Fail<ProductWriteAck>(VendorSnapshotErrors.NotFound());
+            return VendorSnapshotErrors.NotFound();
 
         var ctx = new ProductWithdrawPublishSubmissionContext(vendorSnapshot.IsActive);
 
         var result = product.WithdrawPublishSubmission(ctx, timeProvider.GetUtcNow());
 
         if (result.IsFailure)
-            return Fail<ProductWriteAck>(result.Error);
+            return result.Error;
 
         await context.SaveChangesAsync(cancellationToken);
 
-        return Ok(new ProductWriteAck(product.Id, product.Version));
+        return new ProductWriteAck(product.Id, product.Version);
     }
 }

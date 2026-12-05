@@ -1,32 +1,28 @@
 ﻿using CatalogService.Domain.Errors;
-using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.ValueObjects;
 
-public sealed class RejectionReason : ValueObject
+public sealed record RejectionReason
 {
-    public static int MaxLength => 5000;
+    public const int MaxLength = 5000;
 
     public string Value { get; }
 
     private RejectionReason(string value) => Value = value;
 
-    public static IResult<RejectionReason> Create(string value)
+    public static Result<RejectionReason> Create(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            return Fail<RejectionReason>(RejectionReasonErrors.NullOrEmpty());
+            return RejectionReasonErrors.NullOrEmpty();
 
         value = value.Trim();
 
         if (value.Length > MaxLength)
-            return Fail<RejectionReason>(RejectionReasonErrors.TooLong(MaxLength));
+            return RejectionReasonErrors.TooLong(MaxLength);
 
-        return Ok(new RejectionReason(value));
+        return new RejectionReason(value);
     }
-
-    public override IEnumerable<object> GetAtomicValues() => [Value];
 
     public override string ToString() => Value;
     public static implicit operator string(RejectionReason rejectionReason) => rejectionReason.ToString();

@@ -10,20 +10,18 @@ public sealed class AddCharacteristicSnapshotCommandHandler(IAppDbContext contex
     {
         var exists = await context.CharacteristicSnapshots
             .AnyAsync(x => x.CharacteristicId == request.CharacteristicId, cancellationToken);
-
         if (exists)
             return;
 
-        context.CharacteristicSnapshots.Add(
-            new Domain.Snapshots.CharacteristicSnapshot
-            {
-                CharacteristicId = request.CharacteristicId,
-                Name = request.Name,
-                CharType = request.CharType,
-                GroupName = request.GroupName,
-                IsUnifying = request.IsUnifying,
-                CategoryId = request.CategoryId
-            });
+        var characteristic = new Domain.Snapshots.CharacteristicSnapshot(
+            request.CharacteristicId,
+            request.Name,
+            request.CharType,
+            request.GroupName,
+            request.IsUnifying,
+            request.CategoryId);
+
+        context.CharacteristicSnapshots.Add(characteristic);
 
         await context.SaveChangesAsync(cancellationToken);
     }

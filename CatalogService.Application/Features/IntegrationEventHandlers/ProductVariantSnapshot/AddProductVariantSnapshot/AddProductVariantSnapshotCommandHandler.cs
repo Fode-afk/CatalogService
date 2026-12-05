@@ -108,15 +108,14 @@ public sealed class AddProductVariantSnapshotCommandHandler(
         if (result.IsFailure)
             logger.AddVariantToAttributesFailed(request.ProductVariantId, request.ProductId, result.Error.Message);
 
-        context.ProductVariantSnapshots.Add(
-            new Domain.Snapshots.ProductVariantSnapshot
-            {
-                ProductVariantId = request.ProductVariantId,
-                ProductId = request.ProductId,
-                HasMainImage = request.HasMainImage,
-                UpdatedAt = timeProvider.GetUtcNow(),
-                Version = request.Version
-            });
+        var variant = new Domain.Snapshots.ProductVariantSnapshot(
+            request.ProductVariantId,
+            request.ProductId,
+            request.HasMainImage,
+            timeProvider.GetUtcNow(),
+            request.Version);
+
+        context.ProductVariantSnapshots.Add(variant);
 
         await context.SaveChangesAsync(cancellationToken);
     }

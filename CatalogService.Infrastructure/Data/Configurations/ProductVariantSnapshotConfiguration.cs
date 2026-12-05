@@ -13,8 +13,7 @@ internal sealed class ProductVariantSnapshotConfiguration : IEntityTypeConfigura
         builder.HasKey(x => x.ProductVariantId);
         builder.HasIndex(x => x.ProductId);
 
-        builder.Property<byte[]>("RowVersion")
-           .IsRowVersion()
-           .IsConcurrencyToken();
+        builder.Property(x => x.Version)
+            .IsConcurrencyToken();
     }
 }

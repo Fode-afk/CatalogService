@@ -19,8 +19,7 @@ internal sealed class VendorSnapshotConfiguration : IEntityTypeConfiguration<Ven
             .HasConversion(new MarketConverter())
             .HasMaxLength(Market.CodeLength);
 
-        builder.Property<byte[]>("RowVersion")
-            .IsRowVersion()
+        builder.Property(x => x.Version)
             .IsConcurrencyToken();
     }
 }

@@ -11,11 +11,9 @@ internal sealed class BrandSnapshotConfiguration : IEntityTypeConfiguration<Bran
         builder.ToTable("BrandSnapshots", Schemas.CatalogWrite);
 
         builder.HasKey(x => x.BrandId);
-
         builder.HasIndex(x => x.IsAssignable);
 
-        builder.Property<byte[]>("RowVersion")
-            .IsRowVersion()
+        builder.Property(x => x.Version)
             .IsConcurrencyToken();
     }
 }

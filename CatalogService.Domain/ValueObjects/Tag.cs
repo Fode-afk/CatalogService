@@ -1,32 +1,28 @@
-﻿using migApp.Shared.Domain.Primitives;
-using migApp.Shared.Results;
+﻿using migApp.Shared.Results;
 using CatalogService.Domain.Errors;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.ValueObjects;
 
-public sealed class Tag : ValueObject
+public sealed class Tag
 {
-    public static int MaxLength => 50;
-
+    public const int MaxLength = 50;
+    
     public string Value { get; }
 
     private Tag(string value) => Value = value;
 
-    public static IResult<Tag> Create(string value)
+    public static Result<Tag> Create(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            return Fail<Tag>(TagErrors.Empty());
+            return TagErrors.Empty();
 
         value = value.Trim();
 
         if (value.Length > MaxLength)
-            return Fail<Tag>(TagErrors.TooLong(MaxLength));
+            return TagErrors.TooLong(MaxLength);
 
-        return Ok(new Tag(value));
+        return new Tag(value);
     }
-
-    public override IEnumerable<object> GetAtomicValues() => [Value];
 
     public override string ToString() => Value;
     public static implicit operator string(Tag tag) => tag.ToString();

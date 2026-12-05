@@ -2,13 +2,12 @@
 using CatalogService.Domain.ValueObjects;
 using migApp.Shared.Domain.Errors;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Application.Features.Commands.CreateProduct;
 
 internal static class ProductCreationDataBuilder
 {
-    public static IResult<ProductCreationData> Build(CreateProductCommand request)
+    public static Result<ProductCreationData> Build(CreateProductCommand request)
     {
         var errors = new List<Error>();
 
@@ -40,25 +39,24 @@ internal static class ProductCreationDataBuilder
         if (seoKeywordsResult.IsFailure)
             errors.Add(seoKeywordsResult.Error);
 
-        var seoMetadata = SeoMetadata.Create(
+        var seoMetadata = new SeoMetadata(
             seoTitleResult.Value,
             seoDescriptionResult.Value,
             seoKeywordsResult.Value);
 
         if (errors.Count > 0)
-            return Fail<ProductCreationData>(Error.Validation(
+            return Error.Validation(
                 CommonErrorCodes.ValidationFailed,
                 new Dictionary<string, object>
                 {
                     ["Errors"] = errors.Select(e => e.Code).ToList()
-                }));
+                });
 
-        return Ok(
-            new ProductCreationData(
-                nameResult.Value,
-                slugResult.Value,
-                descriptionResult.Value,
-                shortDescriptionResult.Value,
-                seoMetadata!));
+        return new ProductCreationData(
+            nameResult.Value,
+            slugResult.Value,
+            descriptionResult.Value,
+            shortDescriptionResult.Value,
+            seoMetadata);
     }
 }

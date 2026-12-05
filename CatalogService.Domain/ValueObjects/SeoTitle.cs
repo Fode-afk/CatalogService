@@ -1,37 +1,33 @@
 ﻿using CatalogService.Domain.Errors;
-using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Results;
 using System.Text.RegularExpressions;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.ValueObjects;
 
-public sealed partial class SeoTitle : ValueObject
+public sealed partial record SeoTitle
 {
-    public static int MaxLength => 100;
+    public const int MaxLength = 100;
 
     public string Value { get; }
 
     private SeoTitle(string value) => Value = value;
 
-    public static IResult<SeoTitle> Create(string value)
+    public static Result<SeoTitle> Create(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            return Fail<SeoTitle>(SeoTitleErrors.NullOrEmpty());
+            return SeoTitleErrors.NullOrEmpty();
 
         value = value.Trim();
         value = NormalizeRegex().Replace(value, " ");
 
         if (value.Length > MaxLength)
-            return Fail<SeoTitle>(SeoTitleErrors.TooLong(MaxLength));
+            return SeoTitleErrors.TooLong(MaxLength);
 
-        return Ok(new SeoTitle(value));
+        return new SeoTitle(value);
     }
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex NormalizeRegex();
-
-    public override IEnumerable<object> GetAtomicValues() => [Value];
 
     public override string ToString() => Value;
     public static implicit operator string(SeoTitle seoTitle) => seoTitle.ToString();

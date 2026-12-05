@@ -15,14 +15,13 @@ public sealed class AddBrandSnapshotCommandHandler(
         if (exists)
             return;
 
-        context.BrandSnapshots.Add(
-            new Domain.Snapshots.BrandSnapshot
-            {
-                BrandId = request.BrandId,
-                IsAssignable = request.IsAssignable,
-                UpdatedAt = timeProvider.GetUtcNow(),
-                Version = request.Version
-            });
+        var brand = new Domain.Snapshots.BrandSnapshot(
+            request.BrandId,
+            request.IsAssignable,
+            timeProvider.GetUtcNow(),
+            request.Version);
+
+        context.BrandSnapshots.Add(brand);
 
         await context.SaveChangesAsync(cancellationToken);
     }

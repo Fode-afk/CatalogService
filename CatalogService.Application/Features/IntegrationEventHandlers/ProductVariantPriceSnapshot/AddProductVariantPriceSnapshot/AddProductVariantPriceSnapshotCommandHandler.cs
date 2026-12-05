@@ -27,13 +27,12 @@ public sealed class AddProductVariantPriceSnapshotCommandHandler(
             return;
         }
 
-        context.ProductVariantPriceSnapshots.Add(
-            new Domain.Snapshots.ProductVariantPriceSnapshot
-            {
-                PriceId = request.PriceId,
-                ProductVariantId = request.ProductVariantId,
-                Market = marketResult.Value
-            });
+        var productVariantPrice = new Domain.Snapshots.ProductVariantPriceSnapshot(
+            request.PriceId,
+            request.ProductVariantId,
+            marketResult.Value);
+
+        context.ProductVariantPriceSnapshots.Add(productVariantPrice);
 
         await context.SaveChangesAsync(cancellationToken);
     }

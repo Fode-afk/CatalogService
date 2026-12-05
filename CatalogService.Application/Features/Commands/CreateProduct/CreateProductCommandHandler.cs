@@ -8,20 +8,19 @@ using MediatR;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Application.Features.Commands.CreateProduct;
 
 public sealed class CreateProductCommandHandler(
     IAppDbContext context,
     ICatalogMetrics metrics,
-    TimeProvider timeProvider) : IRequestHandler<CreateProductCommand, IResult<ProductWriteAck>>
+    TimeProvider timeProvider) : IRequestHandler<CreateProductCommand, Result<ProductWriteAck>>
 {
-    public async Task<IResult<ProductWriteAck>> Handle(CreateProductCommand request, CancellationToken cancellationToken)
+    public async Task<Result<ProductWriteAck>> Handle(CreateProductCommand request, CancellationToken cancellationToken)
     {
         var buildResult = ProductCreationDataBuilder.Build(request);
         if (buildResult.IsFailure)
-            return Fail<ProductWriteAck>(buildResult.Error);
+            return buildResult.Error;
 
         var data = buildResult.Value;
 
@@ -29,19 +28,19 @@ public sealed class CreateProductCommandHandler(
             .AsNoTracking()
             .FirstOrDefaultAsync(v => v.VendorId == request.VendorId, cancellationToken);
         if (vendorSnapshot is null)
-            return Fail<ProductWriteAck>(VendorSnapshotErrors.NotFound());
+            return VendorSnapshotErrors.NotFound();
 
         var brandSnapshot = await context.BrandSnapshots
             .AsNoTracking()
             .FirstOrDefaultAsync(b => b.BrandId == request.BrandId, cancellationToken);
         if (brandSnapshot is null)
-            return Fail<ProductWriteAck>(BrandSnapshotErrors.NotFound());
+            return BrandSnapshotErrors.NotFound();
 
         var categorySnapshot = await context.CategorySnapshots
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.CategoryId == request.CategoryId, cancellationToken);
         if (categorySnapshot is null)
-            return Fail<ProductWriteAck>(CategorySnapshotErrors.NotFound());
+            return CategorySnapshotErrors.NotFound();
 
         var ctx = new ProductCreationContext(
             vendorSnapshot.IsActive,
@@ -56,7 +55,7 @@ public sealed class CreateProductCommandHandler(
             request.BrandId,
             timeProvider.GetUtcNow());
         if (result.IsFailure)
-            return Fail<ProductWriteAck>(result.Error);
+            return result.Error;
 
         var product = result.Value;
 
@@ -68,11 +67,11 @@ public sealed class CreateProductCommandHandler(
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
-            return Fail<ProductWriteAck>(ProductErrors.AlreadyExists());
+            return ProductErrors.AlreadyExists();
         }
 
         metrics.RecordProductCreated();
 
-        return Ok(new ProductWriteAck(product.Id, product.Version));
+        return new ProductWriteAck(product.Id, product.Version);
     }
 }

@@ -1,36 +1,32 @@
 ﻿using CatalogService.Domain.Errors;
-using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Domain.ValueObjects;
 
-public sealed class ProductName : ValueObject
+public sealed record ProductName
 {
-    public static int MaxLength => 100;
-    public static int MinLength => 3;
+    public const int MaxLength = 100;
+    public const int MinLength = 3;
 
     public string Value { get; }
 
     private ProductName(string value) => Value = value;
 
-    public static IResult<ProductName> Create(string value)
+    public static Result<ProductName> Create(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            return Fail<ProductName>(ProductNameErrors.NullOrEmpty());
+            return ProductNameErrors.NullOrEmpty();
 
         value = value.Trim();
 
         if (value.Length > MaxLength)
-            return Fail<ProductName>(ProductNameErrors.TooLong(MaxLength));
+            return ProductNameErrors.TooLong(MaxLength);
 
         if (value.Length < MinLength)
-            return Fail<ProductName>(ProductNameErrors.TooShort(MinLength));
+            return ProductNameErrors.TooShort(MinLength);
 
-        return Ok(new ProductName(value));
+        return new ProductName(value);
     }
-
-    public override IEnumerable<object> GetAtomicValues() => [Value];
 
     public override string ToString() => Value;
     public static implicit operator string(ProductName name) => name.ToString();

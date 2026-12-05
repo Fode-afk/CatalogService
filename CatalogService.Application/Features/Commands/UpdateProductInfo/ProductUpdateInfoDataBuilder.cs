@@ -2,13 +2,12 @@
 using CatalogService.Domain.ValueObjects;
 using migApp.Shared.Domain.Errors;
 using migApp.Shared.Results;
-using static migApp.Shared.Results.ResultFactory;
 
 namespace CatalogService.Application.Features.Commands.UpdateProductInfo;
 
 internal static class ProductUpdateInfoDataBuilder
 {
-    public static IResult<ProductUpdateInfoData> Build(UpdateProductInfoCommand request)
+    public static Result<ProductUpdateInfoData> Build(UpdateProductInfoCommand request)
     {
         var errors = new List<Error>();
 
@@ -40,25 +39,24 @@ internal static class ProductUpdateInfoDataBuilder
         if (seoKeywordsResult.IsFailure)
             errors.Add(seoKeywordsResult.Error);
 
-        var seoMetadata = SeoMetadata.Create(
+        var seoMetadata = new SeoMetadata(
                 seoTitleResult.Value,
                 seoDescriptionResult.Value,
                 seoKeywordsResult.Value);
 
         if (errors.Count > 0)
-            return Fail<ProductUpdateInfoData>(Error.Validation(
+            return Error.Validation(
                 CommonErrorCodes.ValidationFailed,
                 new Dictionary<string, object>
                 {
                     ["Errors"] = errors.Select(e => e.Code).ToList()
-                }));
+                });
 
-        return Ok(
-            new ProductUpdateInfoData(
-                nameResult.Value,
-                slugResult.Value,
-                descriptionResult.Value,
-                shortDescriptionResult.Value,
-                seoMetadata!));
+        return new ProductUpdateInfoData(
+            nameResult.Value,
+            slugResult.Value,
+            descriptionResult.Value,
+            shortDescriptionResult.Value,
+            seoMetadata);
     }
 }

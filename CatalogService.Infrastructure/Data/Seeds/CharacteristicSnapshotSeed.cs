@@ -7,69 +7,53 @@ internal static class CharacteristicSnapshotSeed
 {
     public static readonly List<CharacteristicSnapshot> Data =
     [
-        // =========================
-        // SMARTPHONES
-        // =========================
-        
-        new()
-        {
-            CharacteristicId = Guid.Parse("11111111-1111-1111-1111-111111111111"),
-            Name = "Диагональ экрана",
-            CharType = AttributeCharType.Numeric,
-            GroupName = "Экран",
-            IsUnifying = false,
-            CategoryId = Guid.Parse("60000000-0000-0000-0000-000000000001")
-        },
-        
-        new()
-        {
-            CharacteristicId = Guid.Parse("11111111-1111-1111-1111-111111111112"),
-            Name = "Разрешение экрана",
-            CharType = AttributeCharType.Text,
-            GroupName = "Экран",
-            IsUnifying = false,
-            CategoryId = Guid.Parse("60000000-0000-0000-0000-000000000001")
-        },
-        
+        new(
+            Guid.Parse("11111111-1111-1111-1111-111111111111"),
+            "Диагональ экрана",
+            AttributeCharType.Numeric,
+            "Экран",
+            false,
+            Guid.Parse("60000000-0000-0000-0000-000000000001")),
+
+        new(
+            Guid.Parse("11111111-1111-1111-1111-111111111112"),
+            "Разрешение экрана",
+            AttributeCharType.Text,
+            "Экран",
+            false,
+            Guid.Parse("60000000-0000-0000-0000-000000000001")),
+
         // Единственный объединяющий атрибут
-        new()
-        {
-            CharacteristicId = Guid.Parse("11111111-1111-1111-1111-111111111113"),
-            Name = "Модель",
-            CharType = AttributeCharType.Text,
-            GroupName = "Общие",
-            IsUnifying = true,
-            CategoryId = Guid.Parse("60000000-0000-0000-0000-000000000001")
-        },
-        
-        new()
-        {
-            CharacteristicId = Guid.Parse("11111111-1111-1111-1111-111111111114"),
-            Name = "Цвет",
-            CharType = AttributeCharType.Text,
-            GroupName = "Общие",
-            IsUnifying = false,
-            CategoryId = Guid.Parse("60000000-0000-0000-0000-000000000001")
-        },
-        
-        new()
-        {
-            CharacteristicId = Guid.Parse("11111111-1111-1111-1111-111111111115"),
-            Name = "Объем памяти",
-            CharType = AttributeCharType.Numeric,
-            GroupName = "Память",
-            IsUnifying = false,
-            CategoryId = Guid.Parse("60000000-0000-0000-0000-000000000001")
-        },
-        
-        new()
-        {
-            CharacteristicId = Guid.Parse("11111111-1111-1111-1111-111111111116"),
-            Name = "Поддержка 5G",
-            CharType = AttributeCharType.Boolean,
-            GroupName = "Сеть",
-            IsUnifying = false,
-            CategoryId = Guid.Parse("60000000-0000-0000-0000-000000000001")
-        }
+        new(
+            Guid.Parse("11111111-1111-1111-1111-111111111113"),
+            "Модель",
+            AttributeCharType.Text,
+            "Общие",
+            true,
+            Guid.Parse("60000000-0000-0000-0000-000000000001")),
+
+        new(
+            Guid.Parse("11111111-1111-1111-1111-111111111114"),
+            "Цвет",
+            AttributeCharType.Text,
+            "Общие",
+            false,
+            Guid.Parse("60000000-0000-0000-0000-000000000001")),
+
+        new(
+            Guid.Parse("11111111-1111-1111-1111-111111111115"),
+            "Объем памяти",
+            AttributeCharType.Numeric,
+            "Память",
+            false,
+            Guid.Parse("60000000-0000-0000-0000-000000000001")),
+
+        new(
+            Guid.Parse("11111111-1111-1111-1111-111111111116"),
+            "Поддержка 5G",
+            AttributeCharType.Boolean,
+            "Сеть",
+            false,
+            Guid.Parse("60000000-0000-0000-0000-000000000001"))
     ];
 }

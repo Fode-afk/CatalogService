@@ -15,32 +15,13 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.HasKey(p => p.Id);
 
-        builder.HasIndex(p => p.CategoryId);
-        builder.HasIndex(p => p.VendorId);
         builder.HasIndex(p => p.BrandId);
-        builder.HasIndex(p => p.Slug).IsUnique();
+        builder.HasIndex(p => p.VendorId);
+        builder.HasIndex(p => p.CategoryId);
         builder.HasIndex(p => p.ProductStatus);
+        builder.HasIndex(p => p.Slug).IsUnique().HasFilter("[DeletedAt] IS NULL");
         builder.HasIndex(p => p.CreatedAt);
         builder.HasIndex(p => p.UpdatedAt);
-        builder.HasIndex(p => p.IsDeleted);
-
-        builder.HasIndex(p => new 
-        { 
-            p.IsDeleted,
-            p.ProductStatus 
-        });
-
-        builder.HasIndex(p => new
-        {
-            p.CategoryId,
-            p.ProductStatus
-        });
-
-        builder.HasIndex(p => new
-        {
-            p.VendorId,
-            p.ProductStatus
-        });
 
         builder.Property(p => p.Name)
             .HasMaxLength(ProductName.MaxLength)
@@ -70,6 +51,24 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasConversion<string>()
             .HasMaxLength(100);
 
+        builder.PrimitiveCollection(x => x.SuspensionReasons)
+            .HasField("_suspensionReasons")
+            .ElementType()
+            .HasConversion<string>()
+            .HasMaxLength(100);
+
+        builder.Property(p => p.RejectionReason)
+           .HasMaxLength(RejectionReason.MaxLength)
+           .HasConversion(
+               value => value != null ? value.Value : null,
+               value => value != null ? RejectionReason.Create(value).Value : null);
+
+        builder.Property(p => p.BlockReason)
+            .HasMaxLength(BlockReason.MaxLength)
+            .HasConversion(
+                value => value != null ? value.Value : null,
+                value => value != null ? BlockReason.Create(value).Value : null);
+
         builder.OwnsOne(p => p.SeoMetadata, seoBuilder =>
         {  
             seoBuilder.Property(m => m.Title)
@@ -94,6 +93,8 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
                     value => SeoKeywords.Create(value).Value);
         });
 
+        builder.Navigation(p => p.SeoMetadata).IsRequired();
+
         builder.OwnsMany(p => p.Attributes, a =>
         {
             a.WithOwner().HasForeignKey("ProductId");
@@ -102,20 +103,15 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             a.Property<int>("Id").ValueGeneratedOnAdd();
             a.HasKey("Id");
 
-            a.Property(x => x.CharacteristicId);
-            a.Property(x => x.IsVariable);
-            a.Property(x => x.IsUnifying);
-
             a.Property(x => x.CharType)
                 .HasConversion<string>()
                 .HasMaxLength(50);
 
-            a.OwnsOne(x => x.Name, n =>
-            {
-                n.Property(x => x.Value)
-                    .HasColumnName("Name")
-                    .HasMaxLength(AttributeName.MaxLength);
-            });
+            a.Property(x => x.Name)
+                .HasMaxLength(AttributeName.MaxLength)
+                .HasConversion(
+                    name => name.Value,
+                    value => AttributeName.Create(value).Value);
 
             a.Property(x => x.Value)
                 .HasMaxLength(AttributeValue.MaxLength)
@@ -125,10 +121,11 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 
             a.Property(x => x.GroupName)
                 .HasMaxLength(AttributeGroupName.MaxLength)
-                .IsRequired(false)
                 .HasConversion(
                     g => g != null ? g.Value : null,
                     value => value != null ? AttributeGroupName.Create(value).Value : null);
+
+            a.Property(x => x.IsUnifying).IsRequired();
 
             a.OwnsMany(x => x.VariableValues, v =>
             {
@@ -136,10 +133,9 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
                 v.ToTable("ProductAttributeVariableValues", Schemas.CatalogWrite);
 
                 v.Property<int>("AttributeId");
-                v.Property(x => x.ValueId).IsRequired();
+                v.Property(x => x.ValueId);
                 v.Property(x => x.Value)
-                    .HasMaxLength(500)
-                    .IsRequired();
+                    .HasMaxLength(500);
 
                 v.HasKey("AttributeId", nameof(AttributeVariableValue.ValueId));
             });
@@ -148,19 +144,15 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
         });
 
-        builder.OwnsMany(p => p.Tags, t =>
-        {
-            t.WithOwner().HasForeignKey("ProductId");
 
-            t.ToTable("ProductTags");
+        builder.Navigation(p => p.Attributes)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-            t.Property<int>("Id");
-            t.HasKey("Id");
-
-            t.Property(x => x.Value)
-                .HasColumnName("Tag")
-                .HasMaxLength(Tag.MaxLength);
-        });
+        builder.PrimitiveCollection(p => p.Tags)
+            .HasField("_tags")
+            .ElementType()
+            .HasConversion(new TagConverter())
+            .HasMaxLength(Tag.MaxLength);
 
         builder.PrimitiveCollection(p => p.Markets)
             .HasField("_markets")
@@ -168,38 +160,8 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasConversion(new MarketConverter())
             .HasMaxLength(Market.CodeLength);
 
-        builder.Property(p => p.RejectionReason)
-            .HasMaxLength(RejectionReason.MaxLength)
-            .HasConversion(
-                value => value != null ? value.Value : null,
-                value => value != null ? RejectionReason.Create(value).Value : null);
-
-        builder.Property(p => p.BlockReason)
-            .HasMaxLength(BlockReason.MaxLength)
-            .HasConversion(
-                value => value != null ? value.Value : null,
-                value => value != null ? BlockReason.Create(value).Value : null);
-
-        builder.PrimitiveCollection(x => x.SuspensionReasons)
-            .HasField("_suspensionReasons")
-            .ElementType()
-            .HasConversion<string>()
-            .HasMaxLength(100);
-
-        builder.Navigation(p => p.Tags)
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
-
-        builder.Navigation(p => p.Attributes)
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
-
-        builder.Property(x => x.RowVersion)
-            .IsRowVersion()
-            .IsConcurrencyToken();
-
         builder.Property(x => x.Version)
-            .IsRequired();
-
-        builder.Ignore(p => p.IsDeleted);
+            .IsConcurrencyToken();
 
         builder.HasQueryFilter(p => p.DeletedAt == null);
     }

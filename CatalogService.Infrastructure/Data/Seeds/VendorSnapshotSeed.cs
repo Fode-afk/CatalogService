@@ -11,88 +11,80 @@ internal static class VendorSnapshotSeed
         // ACTIVE + VERIFIED
         // =========================
 
-        new()
-        {
-            VendorId = Guid.Parse("a1000000-0000-0000-0000-000000000001"),
-            Markets = [Market.BY],
-            IsActive = true,
-            UpdatedAt = DateTimeOffset.UtcNow.AddDays(-60),
-            Version = 1
-        },
+        new(
+            Guid.Parse("a1000000-0000-0000-0000-000000000001"),
+            true,
+            [Market.BY],
+            DateTimeOffset.UtcNow.AddDays(-60),
+            1
+        ),
 
-        new()
-        {
-            VendorId = Guid.Parse("a1000000-0000-0000-0000-000000000002"),
-            Markets = [Market.DE],
-            IsActive = true,
-            UpdatedAt = DateTimeOffset.UtcNow.AddDays(-12),
-            Version = 2
-        },
+        new(
+            Guid.Parse("a1000000-0000-0000-0000-000000000002"),
+            true,
+            [Market.DE],
+            DateTimeOffset.UtcNow.AddDays(-12),
+            2
+        ),
 
         // =========================
         // ACTIVE BUT NOT VERIFIED
         // =========================
 
-        new()
-        {
-            VendorId = Guid.Parse("b2000000-0000-0000-0000-000000000001"),
-            Markets = [Market.BY],
-            IsActive = false,
-            UpdatedAt = DateTimeOffset.UtcNow.AddDays(-20),
-            Version = 1
-        },
+        new(
+            Guid.Parse("b2000000-0000-0000-0000-000000000001"),
+            false,
+            [Market.BY],
+            DateTimeOffset.UtcNow.AddDays(-20),
+            1
+        ),
 
-        new()
-        {
-            VendorId = Guid.Parse("b2000000-0000-0000-0000-000000000002"),
-            Markets = [Market.BY],
-            IsActive = false,
-            UpdatedAt = DateTimeOffset.UtcNow.AddDays(-3),
-            Version = 3
-        },
+        new(
+            Guid.Parse("b2000000-0000-0000-0000-000000000002"),
+            false,
+            [Market.BY],
+            DateTimeOffset.UtcNow.AddDays(-3),
+            3
+        ),
 
         // =========================
         // BLOCKED / INACTIVE
         // =========================
 
-        new()
-        {
-            VendorId = Guid.Parse("c3000000-0000-0000-0000-000000000001"),
-            Markets = [Market.BY],
-            IsActive = false,
-            UpdatedAt = DateTimeOffset.UtcNow.AddDays(-100),
-            Version = 5
-        },
+        new(
+            Guid.Parse("c3000000-0000-0000-0000-000000000001"),
+            false,
+            [Market.BY],
+            DateTimeOffset.UtcNow.AddDays(-100),
+            5
+        ),
 
-        new()
-        {
-            VendorId = Guid.Parse("c3000000-0000-0000-0000-000000000002"),
-            Markets = [Market.BY],
-            IsActive = false,
-            UpdatedAt = DateTimeOffset.UtcNow.AddDays(-45),
-            Version = 2
-        },
+        new(
+            Guid.Parse("c3000000-0000-0000-0000-000000000002"),
+            false,
+            [Market.BY],
+            DateTimeOffset.UtcNow.AddDays(-45),
+            2
+        ),
 
         // =========================
         // PENDING / MODERATION
         // =========================
 
-        new()
-        {
-            VendorId = Guid.Parse("d4000000-0000-0000-0000-000000000001"),
-            Markets = [Market.US],
-            IsActive = false,
-            UpdatedAt = DateTimeOffset.UtcNow.AddHours(-12),
-            Version = 1
-        },
+        new(
+            Guid.Parse("d4000000-0000-0000-0000-000000000001"),
+            false,
+            [Market.US],
+            DateTimeOffset.UtcNow.AddHours(-12),
+            1
+        ),
 
-        new()
-        {
-            VendorId = Guid.Parse("d4000000-0000-0000-0000-000000000002"),
-            Markets = [Market.US],
-            IsActive = false,
-            UpdatedAt = DateTimeOffset.UtcNow.AddHours(-1),
-            Version = 4
-        }
+        new(
+            Guid.Parse("d4000000-0000-0000-0000-000000000002"),
+            false,
+            [Market.US],
+            DateTimeOffset.UtcNow.AddHours(-1),
+            4
+        )
     ];
 }

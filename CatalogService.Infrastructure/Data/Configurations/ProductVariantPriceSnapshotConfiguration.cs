@@ -12,18 +12,12 @@ internal sealed class ProductVariantPriceSnapshotConfiguration : IEntityTypeConf
         builder.ToTable("ProductVariantPriceSnapshots", Schemas.CatalogWrite);
 
         builder.HasKey(x => x.PriceId);
-
-        builder.HasIndex(x => x.ProductVariantId);
-        builder.HasIndex(x => x.Market).IsUnique();
+        builder.HasIndex(x => new { x.ProductVariantId, x.Market }).IsUnique();
 
         builder.Property(p => p.Market)
             .HasMaxLength(Market.CodeLength)
             .HasConversion(
                 market => market.Code,
                 value => Market.Create(value).Value);
-
-        builder.Property<byte[]>("RowVersion")
-           .IsRowVersion()
-           .IsConcurrencyToken();
     }
 }

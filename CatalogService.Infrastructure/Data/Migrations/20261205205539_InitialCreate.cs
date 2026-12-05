@@ -25,8 +25,7 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     BrandId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     IsAssignable = table.Column<bool>(type: "bit", nullable: false),
                     UpdatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    Version = table.Column<long>(type: "bigint", nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
+                    Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -41,8 +40,7 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     CategoryId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     UpdatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    Version = table.Column<long>(type: "bigint", nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
+                    Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -59,8 +57,7 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     CharType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     GroupName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     IsUnifying = table.Column<bool>(type: "bit", nullable: false),
-                    CategoryId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
+                    CategoryId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -134,8 +131,8 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     SeoTitle = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     SeoDescription = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
                     SeoKeywords = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    Tags = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Markets = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true),
                     Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
@@ -150,8 +147,7 @@ namespace CatalogService.Infrastructure.Data.Migrations
                 {
                     PriceId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProductVariantId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Market = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
+                    Market = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -167,8 +163,7 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     ProductId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     HasMainImage = table.Column<bool>(type: "bit", nullable: false),
                     UpdatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    Version = table.Column<long>(type: "bigint", nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
+                    Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -184,8 +179,7 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     Markets = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     UpdatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    Version = table.Column<long>(type: "bigint", nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
+                    Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -244,7 +238,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    CharacteristicId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Value = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     CharType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
@@ -258,28 +251,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     table.PrimaryKey("PK_ProductAttributes", x => x.Id);
                     table.ForeignKey(
                         name: "FK_ProductAttributes_Products_ProductId",
-                        column: x => x.ProductId,
-                        principalSchema: "catalog_write",
-                        principalTable: "Products",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ProductTags",
-                schema: "catalog_write",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Tag = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ProductId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ProductTags", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_ProductTags_Products_ProductId",
                         column: x => x.ProductId,
                         principalSchema: "catalog_write",
                         principalTable: "Products",
@@ -385,12 +356,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
                 column: "CategoryId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Products_CategoryId_ProductStatus",
-                schema: "catalog_write",
-                table: "Products",
-                columns: new[] { "CategoryId", "ProductStatus" });
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Products_CreatedAt",
                 schema: "catalog_write",
                 table: "Products",
@@ -407,7 +372,8 @@ namespace CatalogService.Infrastructure.Data.Migrations
                 schema: "catalog_write",
                 table: "Products",
                 column: "Slug",
-                unique: true);
+                unique: true,
+                filter: "[DeletedAt] IS NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Products_UpdatedAt",
@@ -422,29 +388,11 @@ namespace CatalogService.Infrastructure.Data.Migrations
                 column: "VendorId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Products_VendorId_ProductStatus",
-                schema: "catalog_write",
-                table: "Products",
-                columns: new[] { "VendorId", "ProductStatus" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ProductTags_ProductId",
-                schema: "catalog_write",
-                table: "ProductTags",
-                column: "ProductId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ProductVariantPriceSnapshots_Market",
+                name: "IX_ProductVariantPriceSnapshots_ProductVariantId_Market",
                 schema: "catalog_write",
                 table: "ProductVariantPriceSnapshots",
-                column: "Market",
+                columns: new[] { "ProductVariantId", "Market" },
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ProductVariantPriceSnapshots_ProductVariantId",
-                schema: "catalog_write",
-                table: "ProductVariantPriceSnapshots",
-                column: "ProductVariantId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProductVariantSnapshots_ProductId",
@@ -474,10 +422,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "ProductAttributeVariableValues",
-                schema: "catalog_write");
-
-            migrationBuilder.DropTable(
-                name: "ProductTags",
                 schema: "catalog_write");
 
             migrationBuilder.DropTable(

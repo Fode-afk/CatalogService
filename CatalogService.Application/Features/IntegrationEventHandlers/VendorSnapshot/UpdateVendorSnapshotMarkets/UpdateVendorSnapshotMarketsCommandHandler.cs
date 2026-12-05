@@ -28,12 +28,6 @@ public sealed class UpdateVendorSnapshotMarketsCommandHandler(
             throw new SnapshotNotFoundException("Vendor", request.VendorId);
         }
 
-        if (request.Version <= snapshot.Version)
-        {
-            metrics.RecordSnapshotOutdated(nameof(UpdateVendorSnapshotMarketsCommand));
-            return;
-        }
-
         List<Market> markets = [];
 
         foreach (var marketCode in request.Markets)
@@ -58,9 +52,16 @@ public sealed class UpdateVendorSnapshotMarketsCommandHandler(
 
         await using var transaction = await context.BeginTransactionAsync(cancellationToken);
 
-        snapshot.Markets = markets;
-        snapshot.UpdatedAt = timeProvider.GetUtcNow();
-        snapshot.Version = request.Version;
+        var applied = snapshot.TryApply(
+            markets,
+            timeProvider.GetUtcNow(),
+            request.Version);
+
+        if (!applied)
+        {
+            metrics.RecordSnapshotOutdated(nameof(UpdateVendorSnapshotMarketsCommand));
+            return;
+        }
 
         await context.SaveChangesAsync(cancellationToken);
 

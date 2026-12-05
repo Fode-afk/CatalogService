@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CatalogService.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261119171545_InitialCreate")]
+    [Migration("20261205205539_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -77,11 +77,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .HasMaxLength(5000)
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
                     b.Property<string>("ShortDescription")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -99,6 +94,10 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.PrimitiveCollection<string>("Tags")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -106,6 +105,7 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
@@ -119,15 +119,12 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     b.HasIndex("ProductStatus");
 
                     b.HasIndex("Slug")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[DeletedAt] IS NULL");
 
                     b.HasIndex("UpdatedAt");
 
                     b.HasIndex("VendorId");
-
-                    b.HasIndex("CategoryId", "ProductStatus");
-
-                    b.HasIndex("VendorId", "ProductStatus");
 
                     b.ToTable("Products", "catalog_write");
                 });
@@ -141,15 +138,11 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     b.Property<bool>("IsAssignable")
                         .HasColumnType("bit");
 
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<long>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
                     b.HasKey("BrandId");
@@ -168,15 +161,11 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<long>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
                     b.HasKey("CategoryId");
@@ -212,11 +201,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
                     b.HasKey("CharacteristicId");
 
                     b.HasIndex("CategoryId");
@@ -238,17 +222,10 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     b.Property<Guid>("ProductVariantId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
                     b.HasKey("PriceId");
 
-                    b.HasIndex("Market")
+                    b.HasIndex("ProductVariantId", "Market")
                         .IsUnique();
-
-                    b.HasIndex("ProductVariantId");
 
                     b.ToTable("ProductVariantPriceSnapshots", "catalog_write");
                 });
@@ -265,15 +242,11 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<long>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
                     b.HasKey("ProductVariantId");
@@ -296,15 +269,11 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<long>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
                     b.HasKey("VendorId");
@@ -497,9 +466,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
                                 .HasMaxLength(50)
                                 .HasColumnType("nvarchar(50)");
 
-                            b1.Property<Guid>("CharacteristicId")
-                                .HasColumnType("uniqueidentifier");
-
                             b1.Property<string>("GroupName")
                                 .HasMaxLength(100)
                                 .HasColumnType("nvarchar(100)");
@@ -509,6 +475,11 @@ namespace CatalogService.Infrastructure.Data.Migrations
 
                             b1.Property<bool>("IsVariable")
                                 .HasColumnType("bit");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)");
 
                             b1.Property<Guid>("ProductId")
                                 .HasColumnType("uniqueidentifier");
@@ -548,28 +519,6 @@ namespace CatalogService.Infrastructure.Data.Migrations
                                         .HasForeignKey("AttributeId");
                                 });
 
-                            b1.OwnsOne("CatalogService.Domain.ValueObjects.AttributeName", "Name", b2 =>
-                                {
-                                    b2.Property<int>("ProductAttributeId")
-                                        .HasColumnType("int");
-
-                                    b2.Property<string>("Value")
-                                        .IsRequired()
-                                        .HasMaxLength(100)
-                                        .HasColumnType("nvarchar(100)")
-                                        .HasColumnName("Name");
-
-                                    b2.HasKey("ProductAttributeId");
-
-                                    b2.ToTable("ProductAttributes", "catalog_write");
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("ProductAttributeId");
-                                });
-
-                            b1.Navigation("Name")
-                                .IsRequired();
-
                             b1.Navigation("VariableValues");
                         });
 
@@ -604,39 +553,10 @@ namespace CatalogService.Infrastructure.Data.Migrations
                                 .HasForeignKey("ProductId");
                         });
 
-                    b.OwnsMany("CatalogService.Domain.ValueObjects.Tag", "Tags", b1 =>
-                        {
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("int");
-
-                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
-
-                            b1.Property<Guid>("ProductId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<string>("Value")
-                                .IsRequired()
-                                .HasMaxLength(50)
-                                .HasColumnType("nvarchar(50)")
-                                .HasColumnName("Tag");
-
-                            b1.HasKey("Id");
-
-                            b1.HasIndex("ProductId");
-
-                            b1.ToTable("ProductTags", "catalog_write");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ProductId");
-                        });
-
                     b.Navigation("Attributes");
 
                     b.Navigation("SeoMetadata")
                         .IsRequired();
-
-                    b.Navigation("Tags");
                 });
 
             modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.OutboxMessage", b =>
