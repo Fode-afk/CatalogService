@@ -10,7 +10,8 @@ public static class TagErrors
 
     public static Error TooLong(int maxLength) =>
         Error.InvalidArgument(TagErrorCodes.TooLong,
-            $"Tag is too long. Maximum length is {maxLength} characters.");
+            $"Tag is too long. Maximum length is {maxLength} characters.", 
+            ErrorMetadata.Max(maxLength));
 }
 
 public static class TagErrorCodes

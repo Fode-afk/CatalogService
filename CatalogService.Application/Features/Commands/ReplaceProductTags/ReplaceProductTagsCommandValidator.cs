@@ -1,4 +1,5 @@
 ﻿using CatalogService.Domain.Errors;
+using CatalogService.Domain.Models;
 using FluentValidation;
 
 namespace CatalogService.Application.Features.Commands.ReplaceProductTags;
@@ -17,6 +18,6 @@ public sealed class ReplaceProductTagsCommandValidator : AbstractValidator<Repla
             .Cascade(CascadeMode.Stop)
             .NotNull()
             .Must(x => x.Count > 0).WithErrorCode(ProductErrorCodes.TagsRequired)
-            .Must(x => x.Count < 51).WithErrorCode(ProductErrorCodes.MaxTagsReached);
+            .Must(x => x.Count <= Product.MaxTags).WithErrorCode(ProductErrorCodes.MaxTagsReached);
     }
 }

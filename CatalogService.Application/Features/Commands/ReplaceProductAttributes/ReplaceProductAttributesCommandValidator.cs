@@ -1,4 +1,5 @@
 ﻿using CatalogService.Domain.Errors;
+using CatalogService.Domain.Models;
 using FluentValidation;
 
 namespace CatalogService.Application.Features.Commands.ReplaceProductAttributes;
@@ -17,6 +18,6 @@ public sealed class ReplaceProductAttributesCommandValidator : AbstractValidator
             .Cascade(CascadeMode.Stop)
             .NotNull()
             .Must(x => x.Count > 0).WithErrorCode(ProductErrorCodes.AttributesRequired)
-            .Must(x => x.Count < 31).WithErrorCode(ProductErrorCodes.MaxAttributesReached);
+            .Must(x => x.Count <= Product.MaxAttributes).WithErrorCode(ProductErrorCodes.MaxAttributesReached);
     }
 }

@@ -10,7 +10,8 @@ public static class AttributeGroupNameErrors
 
     public static Error TooLong(int maxLength) =>
         Error.InvalidArgument(AttributeGroupNameErrorCodes.TooLong,
-            $"Attribute group name must not exceed {maxLength} characters.");
+            $"Attribute group name must not exceed {maxLength} characters.",
+            ErrorMetadata.Max(maxLength));
 }
 
 public static class AttributeGroupNameErrorCodes

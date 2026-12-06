@@ -9,7 +9,7 @@ public static class CategorySnapshotErrors
             "Category snapshot not found.");
 
     public static Error Inactive() =>
-        Error.InvalidArgument(CategorySnapshotErrorCodes.Inactive,
+        Error.FailedPrecondition(CategorySnapshotErrorCodes.Inactive,
             "Category snapshot is inactive.");
 }
 

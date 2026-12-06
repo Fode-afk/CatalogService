@@ -10,7 +10,8 @@ public static class SeoDescriptionErrors
 
     public static Error TooLong(int maxLength) =>
         Error.InvalidArgument(SeoDescriptionErrorCodes.TooLong,
-            $"SEO description is too long. Maximum length is {maxLength} characters.");
+            $"SEO description is too long. Maximum length is {maxLength} characters.", 
+            ErrorMetadata.Max(maxLength));
 }
 
 public static class SeoDescriptionErrorCodes

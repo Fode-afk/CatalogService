@@ -10,7 +10,8 @@ public static class AltTextErrors
 
     public static Error TooLong(int maxLength) =>
         Error.InvalidArgument(AltTextErrorCodes.TooLong,
-            $"Alt text must not exceed {maxLength} characters.");
+            $"Alt text must not exceed {maxLength} characters.",
+            ErrorMetadata.Max(maxLength));
 }
 
 public static class AltTextErrorCodes

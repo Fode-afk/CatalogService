@@ -9,7 +9,7 @@ public static class BrandSnapshotErrors
             "Brand snapshot not found.");
 
     public static Error Inactive() =>
-        Error.InvalidArgument(BrandSnapshotErrorCodes.Inactive,
+        Error.FailedPrecondition(BrandSnapshotErrorCodes.Inactive,
             "Brand snapshot is inactive.");
 }
 

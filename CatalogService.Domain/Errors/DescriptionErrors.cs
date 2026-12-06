@@ -10,7 +10,8 @@ public static class DescriptionErrors
 
     public static Error TooLong(int maxLength) =>
         Error.InvalidArgument(DescriptionErrorCodes.TooLong,
-            $"Description must not exceed {maxLength} characters.");
+            $"Description must not exceed {maxLength} characters.", 
+            ErrorMetadata.Max(maxLength));
 }
 
 public static class DescriptionErrorCodes

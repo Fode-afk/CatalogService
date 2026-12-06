@@ -10,7 +10,8 @@ public static class SeoTitleErrors
 
     public static Error TooLong(int maxLength) =>
         Error.InvalidArgument(SeoTitleErrorCodes.TooLong,
-            $"SEO title is too long. Maximum length is {maxLength} characters.");
+            $"SEO title is too long. Maximum length is {maxLength} characters.", 
+            ErrorMetadata.Max(maxLength));
 }
 
 public static class SeoTitleErrorCodes

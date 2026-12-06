@@ -10,7 +10,8 @@ public static class RejectionReasonErrors
 
     public static Error TooLong(int maxLength) =>
         Error.InvalidArgument(RejectionReasonErrorCodes.TooLong,
-            $"Rejection reason must not exceed {maxLength} characters.");
+            $"Rejection reason must not exceed {maxLength} characters.",
+            ErrorMetadata.Max(maxLength));
 }
 
 public static class RejectionReasonErrorCodes

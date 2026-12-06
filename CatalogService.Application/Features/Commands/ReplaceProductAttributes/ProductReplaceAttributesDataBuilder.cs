@@ -2,8 +2,8 @@
 using CatalogService.Domain.Models;
 using CatalogService.Domain.Snapshots;
 using CatalogService.Domain.ValueObjects;
-using migApp.Shared.Domain.Errors;
 using migApp.Shared.Results;
+using migApp.Shared.Validation;
 
 namespace CatalogService.Application.Features.Commands.ReplaceProductAttributes;
 
@@ -13,64 +13,44 @@ internal static class ProductReplaceAttributesDataBuilder
         ReplaceProductAttributesCommand request,
         List<CharacteristicSnapshot> characteristicSnapshots)
     {
-        var errors = new List<Error>();
+        var v = new ValidationCollector();
         var attributes = new List<ProductAttribute>();
 
-        var snapshotMap = characteristicSnapshots
-            .ToDictionary(x => x.CharacteristicId);
+        var snapshotMap = characteristicSnapshots.ToDictionary(x => x.CharacteristicId);
 
         foreach (var (characteristicId, value) in request.Attributes)
         {
+            var field = $"Attributes[{characteristicId}]";
+
             if (!snapshotMap.TryGetValue(characteristicId, out var snapshot))
             {
-                errors.Add(CharacteristicSnapshotErrors.NotFound());
+                v.Add(field, CharacteristicSnapshotErrors.NotFound());
                 continue;
             }
 
+            var errorsBefore = v.Count;
+
             AttributeGroupName? groupName = null;
-
             if (!string.IsNullOrWhiteSpace(snapshot.GroupName))
-            {
-                var groupResult = AttributeGroupName.Create(snapshot.GroupName);
-                if (groupResult.IsFailure)
-                {
-                    errors.Add(groupResult.Error);
-                    continue;
-                }
-                groupName = groupResult.Value;
-            }
+                groupName = v.Validate(field, AttributeGroupName.Create(snapshot.GroupName));
 
-            var nameResult = AttributeName.Create(snapshot.Name);
-            if (nameResult.IsFailure)
-                errors.Add(nameResult.Error);
+            var name = v.Validate(field, AttributeName.Create(snapshot.Name));
+            var attributeValue = v.Validate(field, AttributeValue.Create(value));
 
-            var valueResult = AttributeValue.Create(value);
-            if (valueResult.IsFailure)
-                errors.Add(valueResult.Error);
+            if (v.Count != errorsBefore)
+                continue;
 
-            if (nameResult.IsSuccess && valueResult.IsSuccess)
-            {
-                var attribute = ProductAttribute.Create(
-                    snapshot.CharacteristicId,
-                    nameResult.Value,
-                    valueResult.Value,
-                    snapshot.CharType,
+            attributes.Add(ProductAttribute.Create(
+                snapshot.CharacteristicId,
+                name!,
+                attributeValue!,
+                snapshot.CharType,
                 groupName,
-                snapshot.IsUnifying);
-
-                attributes.Add(attribute);
-            }
+                snapshot.IsUnifying));
         }
 
-        if (errors.Count > 0)
-        {
-            return Error.Validation(
-                CommonErrorCodes.ValidationFailed,
-                new Dictionary<string, object>
-                {
-                    ["Errors"] = errors.Select(e => e.Code).ToList()
-                });
-        }
+        if (v.HasErrors)
+            return v.ToError();
 
         return attributes;
     }

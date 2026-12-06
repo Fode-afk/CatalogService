@@ -1,6 +1,6 @@
 ﻿using CatalogService.Domain.ValueObjects;
-using migApp.Shared.Domain.Errors;
 using migApp.Shared.Results;
+using migApp.Shared.Validation;
 
 namespace CatalogService.Application.Features.Commands.ReplaceProductTags;
 
@@ -8,24 +8,19 @@ internal static class ProductTagsReplacedDataBuilder
 {
     public static Result<IReadOnlyCollection<Tag>> Build(ReplaceProductTagsCommand request)
     {
-        var errors = new List<Error>();
+        var v = new ValidationCollector();
+        var tags = new List<Tag>(request.Tags.Count);
 
-        var tagResults = request.Tags
-            .Select(Tag.Create)
-            .ToList();
+        for (var i = 0; i < request.Tags.Count; i++)
+        {
+            var tag = v.Validate($"Tags[{i}]", Tag.Create(request.Tags[i]));
+            if (tag is not null)
+                tags.Add(tag);
+        }
 
-        errors.AddRange(tagResults
-            .Where(r => r.IsFailure)
-            .Select(r => r.Error));
+        if (v.HasErrors)
+            return v.ToError();
 
-        if (errors.Count > 0)
-            return Error.Validation(
-                CommonErrorCodes.ValidationFailed,
-                new Dictionary<string, object>
-                {
-                    ["Errors"] = errors.Select(e => e.Code).ToList()
-                });
-
-        return tagResults.Select(a => a.Value).ToList();
+        return tags;
     }
 }

@@ -1,6 +1,8 @@
-﻿using migApp.Shared.Domain.Errors;
+﻿using CatalogService.Domain.Errors;
+using migApp.Shared.Domain.Errors;
 using migApp.Shared.Domain.ValueObjects;
 using migApp.Shared.Results;
+using migApp.Shared.Validation;
 
 namespace CatalogService.Application.Features.Commands.SetProductMarkets;
 
@@ -8,24 +10,30 @@ internal static class ProductMarketsSetDataBuilder
 {
     public static Result<IReadOnlyCollection<Market>> Build(SetProductMarketsCommand request)
     {
-        var errors = new List<Error>();
+        var v = new ValidationCollector();
+        var markets = new List<Market>(request.Markets.Count);
+        var seen = new HashSet<Market>();
 
-        var marketResults = request.Markets
-            .Select(Market.Create)
-            .ToList();
+        for (var i = 0; i < request.Markets.Count; i++)
+        {
+            var field = $"Markets[{i}]";
 
-        errors.AddRange(marketResults
-            .Where(r => r.IsFailure)
-            .Select(r => r.Error));
+            var market = v.Validate(field, Market.Create(request.Markets[i]));
+            if (market is null)
+                continue;
 
-        if (errors.Count > 0)
-            return Error.Validation(
-                CommonErrorCodes.ValidationFailed,
-                new Dictionary<string, object>
-                {
-                    ["Errors"] = errors.Select(e => e.Code).ToList()
-                });
+            if (!seen.Add(market))
+            {
+                v.Add(field, ProductErrors.DuplicateMarket());
+                continue;
+            }
 
-        return marketResults.Select(a => a.Value).ToList();
+            markets.Add(market);
+        }
+
+        if (v.HasErrors)
+            return v.ToError();
+
+        return markets;
     }
 }

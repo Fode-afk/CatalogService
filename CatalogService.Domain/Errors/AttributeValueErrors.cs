@@ -10,7 +10,8 @@ public static class AttributeValueErrors
 
     public static Error TooLong(int maxLength) => 
         Error.InvalidArgument(AttributeValueErrorCodes.TooLong,
-            $"Attribute value must not exceed {maxLength} characters.");
+            $"Attribute value must not exceed {maxLength} characters.",
+            ErrorMetadata.Max(maxLength));
 }
 
 public static class AttributeValueErrorCodes

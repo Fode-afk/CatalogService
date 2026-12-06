@@ -10,11 +10,13 @@ public static class ProductNameErrors
 
     public static Error TooShort(int minLength) =>
         Error.InvalidArgument(ProductNameErrorCodes.TooShort,
-            $"Product name must be at least {minLength} characters long.");
+            $"Product name must be at least {minLength} characters long.", 
+            ErrorMetadata.Min(minLength));
 
     public static Error TooLong(int maxLength) =>
         Error.InvalidArgument(ProductNameErrorCodes.TooLong,
-            $"Product name must not exceed {maxLength} characters.");
+            $"Product name must not exceed {maxLength} characters.",
+            ErrorMetadata.Max(maxLength));
 }
 
 public static class ProductNameErrorCodes

@@ -10,7 +10,8 @@ public static class BlockReasonErrors
 
     public static Error TooLong(int maxLength) =>
         Error.InvalidArgument(BlockReasonErrorCodes.TooLong,
-            $"Block reason must not exceed {maxLength} characters.");
+            $"Block reason must not exceed {maxLength} characters.",
+            ErrorMetadata.Max(maxLength));
 }
 
 public static class BlockReasonErrorCodes

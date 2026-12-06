@@ -25,55 +25,57 @@ public static class ProductErrors
             "Duplicate market.");
 
     public static Error MarketNotAllowedForVendor() =>
-        Error.InvalidArgument(ProductErrorCodes.MarketNotAllowedForVendor,
+        Error.FailedPrecondition(ProductErrorCodes.MarketNotAllowedForVendor,
             "Market not allowed for vendor.");
 
     public static Error MaxAttributesReached(int maxAttributes) =>
-        Error.InvalidArgument(ProductErrorCodes.MaxAttributesReached,
-            $"Maximum number of attributes ({maxAttributes}) reached.");
+        Error.FailedPrecondition(ProductErrorCodes.MaxAttributesReached,
+            $"Maximum number of attributes ({maxAttributes}) reached.",
+            ErrorMetadata.Max(maxAttributes));
 
     public static Error MaxTagsReached(int maxTags) =>
-        Error.InvalidArgument(ProductErrorCodes.MaxTagsReached,
-            $"Maximum number of tags ({maxTags}) reached.");
+        Error.FailedPrecondition(ProductErrorCodes.MaxTagsReached,
+            $"Maximum number of tags ({maxTags}) reached.",
+            ErrorMetadata.Max(maxTags));
 
     public static Error NotFound() =>
         Error.NotFound(ProductErrorCodes.NotFound,
             "Product not found.");
 
     public static Error CannotEditContent() =>
-        Error.InvalidArgument(ProductErrorCodes.CannotEditContent,
+        Error.FailedPrecondition(ProductErrorCodes.CannotEditContent,
             "The product cannot be edited.");
 
     public static Error VendorMismatch() =>
-        Error.Unauthenticated(ProductErrorCodes.VendorMismatch,
+        Error.PermissionDenied(ProductErrorCodes.VendorMismatch,
             "Vendor mismatch.");
 
     public static Error AlreadyExists() =>  
         Error.AlreadyExists(ProductErrorCodes.AlreadyExists,
-            "Product with the same ID already exists.");
+            "Product with the same slug already exists.");
 
     public static Error StaleSubmission() =>
-        Error.InvalidArgument(ProductErrorCodes.StaleSubmission,
+        Error.Aborted(ProductErrorCodes.StaleSubmission,
             "Stale submission.");
 
     public static Error CannotBlockUnpublished() =>
-        Error.InvalidArgument(ProductErrorCodes.CannotBlockUnpublished,
+        Error.FailedPrecondition(ProductErrorCodes.CannotBlockUnpublished,
             "Cannot block unpublished product.");
 
     public static Error CannotUnblockNotBlocked() =>
-        Error.InvalidArgument(ProductErrorCodes.CannotUnblockNotBlocked,
-            "Cannot unblock prouct witch is not blocked.");
+        Error.FailedPrecondition(ProductErrorCodes.CannotUnblockNotBlocked,
+            "Cannot unblock product which is not blocked.");
 
     public static Error CannotEditOperationalData() =>
-        Error.InvalidArgument(ProductErrorCodes.CannotEditOperationalData,
+        Error.FailedPrecondition(ProductErrorCodes.CannotEditOperationalData,
             "Cannot edit operational data.");
 
     public static Error Inactive() =>
-        Error.InvalidArgument(ProductErrorCodes.Inactive,
+        Error.FailedPrecondition(ProductErrorCodes.Inactive,
             "Product inactive.");
 
     public static Error PricesMissingForMarkets() =>
-        Error.InvalidArgument(ProductErrorCodes.PricesMissingForMarkets,
+        Error.FailedPrecondition(ProductErrorCodes.PricesMissingForMarkets,
             "Prices are missing for markets.");
 }
 

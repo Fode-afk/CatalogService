@@ -9,7 +9,7 @@ public static class VendorSnapshotErrors
             "Vendor snapshot not found.");
 
     public static Error CannotModify() =>
-        Error.Unauthenticated(VendorSnapshotErrorCodes.CannotModify,
+        Error.PermissionDenied(VendorSnapshotErrorCodes.CannotModify,
             "Cannot modify vendor snapshot.");
 }
 

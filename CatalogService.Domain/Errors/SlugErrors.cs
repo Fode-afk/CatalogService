@@ -14,14 +14,16 @@ public static class SlugErrors
 
     public static Error TooLong(int maxLength) =>
         Error.InvalidArgument(SlugErrorCodes.TooLong,
-            $"Slug is too long. Maximum length is {maxLength} characters.");
+            $"Slug is too long. Maximum length is {maxLength} characters.",
+            ErrorMetadata.Max(maxLength));
 
     public static Error TooShort(int minLength) =>
         Error.InvalidArgument(SlugErrorCodes.TooShort,
-            $"Slug is too short. Minimum length is {minLength} characters.");
+            $"Slug is too short. Minimum length is {minLength} characters.",
+            ErrorMetadata.Min(minLength));
 
     public static Error NotUnique() =>
-        Error.InvalidArgument(SlugErrorCodes.NotUnique,
+        Error.AlreadyExists(SlugErrorCodes.NotUnique,
             "Slug must be unique.");
 }
 
