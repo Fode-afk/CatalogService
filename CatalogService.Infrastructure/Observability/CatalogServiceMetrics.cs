@@ -16,9 +16,6 @@ public sealed class CatalogServiceMetrics : IDisposable, ICatalogMetrics
     private int _activeProductsCount_value;
     private readonly ObservableGauge<int> _activeProductsCount;
 
-    private readonly Counter<long> _handlerErrors;
-    private readonly Histogram<double> _handlerDuration;
-
     private readonly Counter<long> _snapshotNotFound;
     private readonly Counter<long> _snapshotOutdated;
 
@@ -45,13 +42,6 @@ public sealed class CatalogServiceMetrics : IDisposable, ICatalogMetrics
             "catalog.products.active",
             () => _activeProductsCount_value);
 
-        _handlerErrors = _meter.CreateCounter<long>(
-            "catalog.handlers.errors");
-
-        _handlerDuration = _meter.CreateHistogram<double>(
-            "catalog.handlers.duration",
-            unit: "ms");
-
         _snapshotNotFound = _meter.CreateCounter<long>(
             "catalog.snapshots.not_found",
             description: "Snapshot missing when projection arrived — possible race condition");
@@ -74,16 +64,6 @@ public sealed class CatalogServiceMetrics : IDisposable, ICatalogMetrics
 
     public void SetActiveProductsCount(int count) =>
         _activeProductsCount_value = count;
-
-    public void RecordHandlerError(string handlerName, string handlerType) =>
-        _handlerErrors.Add(1,
-            new KeyValuePair<string, object?>("handler", handlerName),
-            new KeyValuePair<string, object?>("type", handlerType));
-
-    public void RecordHandlerDuration(double ms, string handlerName, string handlerType) =>
-        _handlerDuration.Record(ms,
-            new KeyValuePair<string, object?>("handler", handlerName),
-            new KeyValuePair<string, object?>("type", handlerType));
 
     public void RecordSnapshotNotFound(string snapshotType) =>
         _snapshotNotFound.Add(1, new KeyValuePair<string, object?>("type", snapshotType));

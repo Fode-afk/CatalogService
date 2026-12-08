@@ -3,8 +3,8 @@ using CatalogService.Application.Interfaces.Metrics;
 using CatalogService.Domain.Contexts;
 using CatalogService.Domain.Errors;
 using CatalogService.Domain.Specifications.Common;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
+using migApp.Shared.Application.Messaging;
 using migApp.Shared.Results;
 
 namespace CatalogService.Application.Features.Commands.DeleteProduct;
@@ -12,7 +12,7 @@ namespace CatalogService.Application.Features.Commands.DeleteProduct;
 public sealed class DeleteProductCommandHandler(
     IAppDbContext context,
     ICatalogMetrics metrics,
-    TimeProvider timeProvider) : IRequestHandler<DeleteProductCommand, Result>
+    TimeProvider timeProvider) : ICommandHandler<DeleteProductCommand>
 {
     public async Task<Result> Handle(DeleteProductCommand request, CancellationToken cancellationToken)
     {

@@ -3,15 +3,15 @@ using CatalogService.Application.Interfaces.Data;
 using CatalogService.Domain.Contexts;
 using CatalogService.Domain.Errors;
 using CatalogService.Domain.Specifications.Common;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
+using migApp.Shared.Application.Messaging;
 using migApp.Shared.Results;
 
 namespace CatalogService.Application.Features.Commands.UnpublishProduct;
 
 public sealed class UnpublishProductCommandHandler(
     IAppDbContext context,
-    TimeProvider timeProvider) : IRequestHandler<UnpublishProductCommand, Result<ProductWriteAck>>
+    TimeProvider timeProvider) : ICommandHandler<UnpublishProductCommand, ProductWriteAck>
 {
     public async Task<Result<ProductWriteAck>> Handle(UnpublishProductCommand request, CancellationToken cancellationToken)
     {

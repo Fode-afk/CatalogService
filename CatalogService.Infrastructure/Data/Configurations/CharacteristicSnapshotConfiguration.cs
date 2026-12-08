@@ -23,6 +23,16 @@ internal sealed class CharacteristicSnapshotConfiguration : IEntityTypeConfigura
             .HasConversion<string>()
             .HasMaxLength(50);
 
+        builder.Property(x => x.IsUnifying).IsRequired();
+
         builder.HasIndex(x => x.CategoryId);
+
+        builder.HasIndex(x => x.DeletedAt)
+            .HasFilter("[DeletedAt] IS NOT NULL");
+
+        builder.HasQueryFilter(x => x.DeletedAt == null);
+
+        builder.Property(x => x.Version)
+            .IsConcurrencyToken();
     }
 }

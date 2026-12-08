@@ -3,15 +3,15 @@ using CatalogService.Application.Interfaces.Data;
 using CatalogService.Domain.Contexts;
 using CatalogService.Domain.Errors;
 using CatalogService.Domain.Specifications.Common;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
+using migApp.Shared.Application.Messaging;
 using migApp.Shared.Results;
 
 namespace CatalogService.Application.Features.Commands.ReplaceProductAttributes;
 
 public sealed class ReplaceProductAttributesCommandHandler(
     IAppDbContext context,
-    TimeProvider timeProvider) : IRequestHandler<ReplaceProductAttributesCommand, Result<ProductWriteAck>>
+    TimeProvider timeProvider) : ICommandHandler<ReplaceProductAttributesCommand, ProductWriteAck>
 {
     public async Task<Result<ProductWriteAck>> Handle(ReplaceProductAttributesCommand request, CancellationToken cancellationToken)
     {

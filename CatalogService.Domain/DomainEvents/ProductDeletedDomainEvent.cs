@@ -2,4 +2,4 @@
 
 namespace CatalogService.Domain.DomainEvents;
 
-public sealed record ProductDeletedDomainEvent(Guid ProductId) : IDomainEvent;
+public sealed record ProductDeletedDomainEvent(Guid ProductId, long Version) : IDomainEvent;

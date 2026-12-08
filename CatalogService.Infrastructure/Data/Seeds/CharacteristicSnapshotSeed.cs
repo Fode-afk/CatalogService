@@ -13,7 +13,8 @@ internal static class CharacteristicSnapshotSeed
             AttributeCharType.Numeric,
             "Экран",
             false,
-            Guid.Parse("60000000-0000-0000-0000-000000000001")),
+            Guid.Parse("60000000-0000-0000-0000-000000000001"),
+            1),
 
         new(
             Guid.Parse("11111111-1111-1111-1111-111111111112"),
@@ -21,7 +22,8 @@ internal static class CharacteristicSnapshotSeed
             AttributeCharType.Text,
             "Экран",
             false,
-            Guid.Parse("60000000-0000-0000-0000-000000000001")),
+            Guid.Parse("60000000-0000-0000-0000-000000000001"),
+            2),
 
         // Единственный объединяющий атрибут
         new(
@@ -30,7 +32,8 @@ internal static class CharacteristicSnapshotSeed
             AttributeCharType.Text,
             "Общие",
             true,
-            Guid.Parse("60000000-0000-0000-0000-000000000001")),
+            Guid.Parse("60000000-0000-0000-0000-000000000001"),
+            3),
 
         new(
             Guid.Parse("11111111-1111-1111-1111-111111111114"),
@@ -38,7 +41,8 @@ internal static class CharacteristicSnapshotSeed
             AttributeCharType.Text,
             "Общие",
             false,
-            Guid.Parse("60000000-0000-0000-0000-000000000001")),
+            Guid.Parse("60000000-0000-0000-0000-000000000001"),
+            4),
 
         new(
             Guid.Parse("11111111-1111-1111-1111-111111111115"),
@@ -46,7 +50,8 @@ internal static class CharacteristicSnapshotSeed
             AttributeCharType.Numeric,
             "Память",
             false,
-            Guid.Parse("60000000-0000-0000-0000-000000000001")),
+            Guid.Parse("60000000-0000-0000-0000-000000000001"),
+            5),
 
         new(
             Guid.Parse("11111111-1111-1111-1111-111111111116"),
@@ -54,6 +59,7 @@ internal static class CharacteristicSnapshotSeed
             AttributeCharType.Boolean,
             "Сеть",
             false,
-            Guid.Parse("60000000-0000-0000-0000-000000000001"))
+            Guid.Parse("60000000-0000-0000-0000-000000000001"),
+            6)
     ];
 }

@@ -8,7 +8,7 @@ internal static class CategorySnapshotSeed
     [
         new CategorySnapshot(
             Guid.Parse("50000000-0000-0000-0000-000000000005"),
-            IsActive: true,
+            isActive: true,
             DateTimeOffset.UtcNow.AddMinutes(-5),
             1)
     ];

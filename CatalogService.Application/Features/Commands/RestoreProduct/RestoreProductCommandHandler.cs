@@ -4,8 +4,8 @@ using CatalogService.Application.Interfaces.Metrics;
 using CatalogService.Domain.Contexts;
 using CatalogService.Domain.Errors;
 using CatalogService.Domain.Specifications.Common;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
+using migApp.Shared.Application.Messaging;
 using migApp.Shared.Results;
 
 namespace CatalogService.Application.Features.Commands.RestoreProduct;
@@ -13,7 +13,7 @@ namespace CatalogService.Application.Features.Commands.RestoreProduct;
 public sealed class RestoreProductCommandHandler(
     IAppDbContext context,
     ICatalogMetrics metrics,
-    TimeProvider timeProvider) : IRequestHandler<RestoreProductCommand, Result<ProductWriteAck>>
+    TimeProvider timeProvider) : ICommandHandler<RestoreProductCommand, ProductWriteAck>
 {
     public async Task<Result<ProductWriteAck>> Handle(RestoreProductCommand request, CancellationToken cancellationToken)
     {

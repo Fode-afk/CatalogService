@@ -762,7 +762,7 @@ public sealed class Product : AggregateRoot, IVersioned
 
         Version++;
 
-        RaiseDomainEvent(new ProductDeletedDomainEvent(Id));
+        RaiseDomainEvent(new ProductDeletedDomainEvent(Id, Version));
 
         return Result.Ok();
     }

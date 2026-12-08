@@ -7,8 +7,7 @@ using CatalogService.Application.Features.Commands.RestoreProduct;
 using CatalogService.Application.Features.Commands.SubmitProductForPublish;
 using CatalogService.Application.Features.Commands.UnpublishProduct;
 using CatalogService.Application.Features.Commands.UpdateProductInfo;
-using CatalogService.Application.Features.IntegrationEventHandlers.Product.BlockProduct;
-using CatalogService.Application.Features.IntegrationEventHandlers.Product.UnblockProduct;
+using CatalogService.Application.Features.IntegrationEventHandlers.Product;
 
 namespace CatalogService.TestCommon.Fixtures;
 

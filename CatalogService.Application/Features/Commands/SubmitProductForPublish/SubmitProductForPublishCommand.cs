@@ -1,7 +1,6 @@
 ﻿using CatalogService.Application.Dtos;
-using MediatR;
-using migApp.Shared.Results;
+using migApp.Shared.Application.Messaging;
 
 namespace CatalogService.Application.Features.Commands.SubmitProductForPublish;
 
-public sealed record SubmitProductForPublishCommand(Guid ProductId, Guid VendorId) : IRequest<Result<ProductWriteAck>>;
+public sealed record SubmitProductForPublishCommand(Guid ProductId, Guid VendorId) : ICommand<ProductWriteAck>;

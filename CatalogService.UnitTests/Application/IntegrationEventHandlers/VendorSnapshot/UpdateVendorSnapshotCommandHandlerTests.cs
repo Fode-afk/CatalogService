@@ -1,4 +1,4 @@
-﻿using CatalogService.Application.Features.IntegrationEventHandlers.VendorSnapshot.UpdateVendorSnapshot;
+﻿using CatalogService.Application.Features.IntegrationEventHandlers.VendorSnapshot;
 using CatalogService.Application.Interfaces.Data;
 using CatalogService.Application.Interfaces.Jobs;
 using CatalogService.Application.Interfaces.Metrics;

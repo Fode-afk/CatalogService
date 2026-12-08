@@ -13,6 +13,9 @@ internal sealed class BrandSnapshotConfiguration : IEntityTypeConfiguration<Bran
         builder.HasKey(x => x.BrandId);
         builder.HasIndex(x => x.IsAssignable);
 
+        builder.HasIndex(x => x.UpdatedAt).HasFilter("[IsDeleted] = 1");
+        builder.HasQueryFilter(x => !x.IsDeleted);
+
         builder.Property(x => x.Version)
             .IsConcurrencyToken();
     }

@@ -13,6 +13,9 @@ internal sealed class CategorySnapshotConfiguration : IEntityTypeConfiguration<C
         builder.HasKey(x => x.CategoryId);
         builder.HasIndex(x => x.IsActive);
 
+        builder.HasIndex(x => x.UpdatedAt).HasFilter("[IsDeleted] = 1");
+        builder.HasQueryFilter(x => !x.IsDeleted);
+
         builder.Property(x => x.Version)
             .IsConcurrencyToken();
     }

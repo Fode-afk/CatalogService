@@ -1,4 +1,4 @@
-﻿using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantSnapshot.UpdateProductVariantSnapshot;
+﻿using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantSnapshot;
 using CatalogService.Application.Interfaces.Data;
 using CatalogService.Application.Interfaces.Metrics;
 using CatalogService.Domain.Exceptions;

@@ -1,10 +1,9 @@
 ﻿using CatalogService.Application.Dtos;
-using MediatR;
-using migApp.Shared.Results;
+using migApp.Shared.Application.Messaging;
 
 namespace CatalogService.Application.Features.Commands.ReplaceProductAttributes;
 
 public sealed record ReplaceProductAttributesCommand(
     Guid ProductId,
     Guid VendorId,
-    Dictionary<Guid, string> Attributes) : IRequest<Result<ProductWriteAck>>;
+    Dictionary<Guid, string> Attributes) : ICommand<ProductWriteAck>;

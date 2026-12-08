@@ -135,6 +135,9 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     b.Property<bool>("IsAssignable")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -145,6 +148,9 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     b.HasKey("BrandId");
 
                     b.HasIndex("IsAssignable");
+
+                    b.HasIndex("UpdatedAt")
+                        .HasFilter("[IsDeleted] = 1");
 
                     b.ToTable("BrandSnapshots", "catalog_write");
                 });
@@ -158,6 +164,9 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -168,6 +177,9 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     b.HasKey("CategoryId");
 
                     b.HasIndex("IsActive");
+
+                    b.HasIndex("UpdatedAt")
+                        .HasFilter("[IsDeleted] = 1");
 
                     b.ToTable("CategorySnapshots", "catalog_write");
                 });
@@ -186,6 +198,9 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("GroupName")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -198,9 +213,16 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
                     b.HasKey("CharacteristicId");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("DeletedAt")
+                        .HasFilter("[DeletedAt] IS NOT NULL");
 
                     b.ToTable("CharacteristicSnapshots", "catalog_write");
                 });
@@ -211,6 +233,9 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Market")
                         .IsRequired()
                         .HasMaxLength(2)
@@ -219,10 +244,18 @@ namespace CatalogService.Infrastructure.Data.Migrations
                     b.Property<Guid>("ProductVariantId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
                     b.HasKey("PriceId");
 
+                    b.HasIndex("DeletedAt")
+                        .HasFilter("[DeletedAt] IS NOT NULL");
+
                     b.HasIndex("ProductVariantId", "Market")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[DeletedAt] IS NULL");
 
                     b.ToTable("ProductVariantPriceSnapshots", "catalog_write");
                 });
@@ -234,6 +267,9 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("HasMainImage")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<Guid>("ProductId")
@@ -250,6 +286,9 @@ namespace CatalogService.Infrastructure.Data.Migrations
 
                     b.HasIndex("ProductId");
 
+                    b.HasIndex("UpdatedAt")
+                        .HasFilter("[IsDeleted] = 1");
+
                     b.ToTable("ProductVariantSnapshots", "catalog_write");
                 });
 
@@ -260,6 +299,9 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.PrimitiveCollection<string>("Markets")
@@ -274,6 +316,9 @@ namespace CatalogService.Infrastructure.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("VendorId");
+
+                    b.HasIndex("UpdatedAt")
+                        .HasFilter("[IsDeleted] = 1");
 
                     b.ToTable("VendorSnapshots", "catalog_write");
                 });

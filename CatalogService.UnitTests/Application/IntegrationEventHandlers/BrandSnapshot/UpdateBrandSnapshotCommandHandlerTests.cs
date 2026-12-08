@@ -1,4 +1,4 @@
-﻿using CatalogService.Application.Features.IntegrationEventHandlers.BrandSnapshot.UpdateBrandSnapshot;
+﻿using CatalogService.Application.Features.IntegrationEventHandlers.BrandSnapshot;
 using CatalogService.Application.Interfaces.Data;
 using CatalogService.Application.Interfaces.Jobs;
 using CatalogService.Application.Interfaces.Metrics;

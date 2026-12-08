@@ -1,4 +1,4 @@
-﻿using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantPriceSnapshot.DeleteProductVariantPriceSnapshot;
+﻿using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantPriceSnapshot;
 using CatalogService.Application.Interfaces.Data;
 using CatalogService.Application.Interfaces.Metrics;
 using CatalogService.Domain.Models;

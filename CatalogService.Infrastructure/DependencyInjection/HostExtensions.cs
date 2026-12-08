@@ -33,9 +33,14 @@ public static class HostExtensions
         var cleanupOptions = sp.GetRequiredService<SoftDeletedProductsCleanupOptions>();
 
         recurringJobs.AddOrUpdate<ICleanupSoftDeletedProductsJob>(
-            recurringJobId: "cleanup-soft-deleted-products",
-            methodCall: job => job.Execute(CancellationToken.None),
-            cronExpression: cleanupOptions.CronExpression);
+            "cleanup-soft-deleted-products",
+            job => job.Execute(CancellationToken.None),
+            cleanupOptions.CronExpression);
+
+        recurringJobs.AddOrUpdate<ICleanupDeletedSnapshotsJob>(
+            "cleanup-deleted-snapshots",
+            job => job.Execute(CancellationToken.None),
+            cleanupOptions.CronExpression);
 
         return host;
     }

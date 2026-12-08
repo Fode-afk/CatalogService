@@ -3,15 +3,15 @@ using CatalogService.Application.Interfaces.Data;
 using CatalogService.Domain.Contexts;
 using CatalogService.Domain.Errors;
 using CatalogService.Domain.Specifications.Common;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
+using migApp.Shared.Application.Messaging;
 using migApp.Shared.Results;
 
 namespace CatalogService.Application.Features.Commands.SubmitProductForPublish;
 
 public sealed class SubmitProductForPublishCommandHandler(
     IAppDbContext context,
-    TimeProvider timeProvider) : IRequestHandler<SubmitProductForPublishCommand, Result<ProductWriteAck>>
+    TimeProvider timeProvider) : ICommandHandler<SubmitProductForPublishCommand, ProductWriteAck>
 {
     public async Task<Result<ProductWriteAck>> Handle(SubmitProductForPublishCommand request, CancellationToken cancellationToken)
     {

@@ -13,6 +13,9 @@ internal sealed class ProductVariantSnapshotConfiguration : IEntityTypeConfigura
         builder.HasKey(x => x.ProductVariantId);
         builder.HasIndex(x => x.ProductId);
 
+        builder.HasIndex(x => x.UpdatedAt).HasFilter("[IsDeleted] = 1");
+        builder.HasQueryFilter(x => !x.IsDeleted);
+
         builder.Property(x => x.Version)
             .IsConcurrencyToken();
     }

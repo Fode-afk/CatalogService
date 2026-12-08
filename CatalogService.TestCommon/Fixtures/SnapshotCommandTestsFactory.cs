@@ -1,20 +1,9 @@
-﻿using CatalogService.Application.Features.IntegrationEventHandlers.BrandSnapshot.AddBrandSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.BrandSnapshot.DeleteBrandSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.BrandSnapshot.UpdateBrandSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.CategorySnapshot.AddCategorySnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.CategorySnapshot.DeleteCategorySnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.CategorySnapshot.UpdateCategorySnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.CharacteristicSnapshot.AddCharacteristicSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.CharacteristicSnapshot.DeleteCharacteristicSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantPriceSnapshot.AddProductVariantPriceSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantPriceSnapshot.DeleteProductVariantPriceSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantPriceSnapshot.UpdateProductVariantPriceSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantSnapshot.AddProductVariantSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantSnapshot.DeleteProductVariantSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantSnapshot.UpdateProductVariantSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.VendorSnapshot.AddVendorSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.VendorSnapshot.DeleteVendorSnapshot;
-using CatalogService.Application.Features.IntegrationEventHandlers.VendorSnapshot.UpdateVendorSnapshot;
+﻿using CatalogService.Application.Features.IntegrationEventHandlers.BrandSnapshot;
+using CatalogService.Application.Features.IntegrationEventHandlers.CategorySnapshot;
+using CatalogService.Application.Features.IntegrationEventHandlers.CharacteristicSnapshot;
+using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantPriceSnapshot;
+using CatalogService.Application.Features.IntegrationEventHandlers.ProductVariantSnapshot;
+using CatalogService.Application.Features.IntegrationEventHandlers.VendorSnapshot;
 using migApp.Shared.Dtos.ProductVariant;
 using migApp.Shared.Enums.Characteristics;
 
@@ -78,8 +67,7 @@ public static class SnapshotCommandTestsFactory
             charType,
             groupName,
             isUnifying,
-            categoryId ?? Guid.NewGuid(),
-            version);
+            categoryId ?? Guid.NewGuid());
 
     public static DeleteCharacteristicSnapshotCommand ValidDeleteCharacteristicSnapshotCommand(Guid? characteristicId = null) =>
         new(characteristicId ?? Guid.NewGuid());
@@ -92,17 +80,16 @@ public static class SnapshotCommandTestsFactory
         new(
             productVariantId ?? Guid.NewGuid(),
             productId ?? Guid.NewGuid(),
-            hasPrice,
-            version);
+            "hasPrice");
 
-    public static UpdateProductVariantPriceSnapshotCommand ValidUpdateProductVariantPriceSnapshotCommand(
-        Guid? productVariantId = null,
-        bool hasPrice = true,
-        long version = 1) =>
-        new(
-            productVariantId ?? Guid.NewGuid(),
-            hasPrice,
-            version);
+    //public static UpdateProductVariantPriceSnapshotCommand ValidUpdateProductVariantPriceSnapshotCommand(
+    //    Guid? productVariantId = null,
+    //    bool hasPrice = true,
+    //    long version = 1) =>
+    //    new(
+    //        productVariantId ?? Guid.NewGuid(),
+    //        hasPrice,
+    //        version);
 
     public static DeleteProductVariantPriceSnapshotCommand ValidDeleteProductVariantPriceSnapshotCommand(Guid? productVariantId = null) =>
         new(productVariantId ?? Guid.NewGuid());
@@ -152,6 +139,7 @@ public static class SnapshotCommandTestsFactory
         new(
             vendorId ?? Guid.NewGuid(),
             isActive,
+            [],
             version);
 
     public static UpdateVendorSnapshotCommand ValidUpdateVendorSnapshotCommand(

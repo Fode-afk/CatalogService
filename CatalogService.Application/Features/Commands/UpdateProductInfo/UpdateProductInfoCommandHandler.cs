@@ -3,16 +3,16 @@ using CatalogService.Application.Interfaces.Data;
 using CatalogService.Domain.Contexts;
 using CatalogService.Domain.Errors;
 using CatalogService.Domain.Specifications.Common;
-using MediatR;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using migApp.Shared.Application.Messaging;
 using migApp.Shared.Results;
 
 namespace CatalogService.Application.Features.Commands.UpdateProductInfo;
 
 public sealed class UpdateProductInfoCommandHandler(
     IAppDbContext context,
-    TimeProvider timeProvider) : IRequestHandler<UpdateProductInfoCommand, Result<ProductWriteAck>>
+    TimeProvider timeProvider) : ICommandHandler<UpdateProductInfoCommand, ProductWriteAck>
 {
     public async Task<Result<ProductWriteAck>> Handle(UpdateProductInfoCommand request, CancellationToken cancellationToken)
     {

@@ -1,4 +1,6 @@
-﻿namespace CatalogService.Domain.Exceptions;
+﻿using migApp.Shared.Domain.Exceptions;
+
+namespace CatalogService.Domain.Exceptions;
 
 public sealed class SnapshotNotFoundException(string snapshotType, Guid id)
     : Exception($"{snapshotType} snapshot with ID {id} not found. " +

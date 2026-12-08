@@ -1,6 +1,5 @@
 ﻿using CatalogService.Application.Dtos;
-using MediatR;
-using migApp.Shared.Results;
+using migApp.Shared.Application.Messaging;
 
 namespace CatalogService.Application.Features.Commands.UpdateProductInfo;
 
@@ -18,4 +17,4 @@ public sealed record UpdateProductInfoCommand(
 
     string SeoTitle,
     string SeoDescription,
-    string SeoKeywords) : IRequest<Result<ProductWriteAck>>;
+    string SeoKeywords) : ICommand<ProductWriteAck>;

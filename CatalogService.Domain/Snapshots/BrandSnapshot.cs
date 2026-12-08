@@ -10,10 +10,11 @@ public sealed class BrandSnapshot(
     public bool IsAssignable { get; private set; } = isAssignable;
     public DateTimeOffset UpdatedAt { get; private set; } = updatedAt;
     public long Version { get; private set; } = version;
+    public bool IsDeleted { get; private set; } = false;
 
     public bool TryApply(bool isAssignable, DateTimeOffset updatedAt, long version)
     {
-        if (version <= Version)
+        if (IsDeleted || version <= Version)
             return false;
 
         IsAssignable = isAssignable;
@@ -22,4 +23,20 @@ public sealed class BrandSnapshot(
 
         return true;
     }
+
+    public bool TryMarkDeleted(DateTimeOffset at, long version)
+    {
+        if (version <= Version)
+            return false;
+
+        IsDeleted = true;
+        IsAssignable = false;
+        UpdatedAt = at;
+        Version = version;
+
+        return true;
+    }
+
+    public static BrandSnapshot CreateTombstone(Guid brandId, DateTimeOffset at, long version) =>
+        new(brandId, isAssignable: false, at, version) { IsDeleted = true };
 }

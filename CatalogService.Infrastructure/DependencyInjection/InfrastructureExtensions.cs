@@ -1,7 +1,6 @@
 ﻿using CatalogService.Application.Interfaces.Data;
 using CatalogService.Application.Interfaces.Jobs;
 using CatalogService.Application.Interfaces.Metrics;
-using CatalogService.Infrastructure.Behaviours;
 using CatalogService.Infrastructure.Data;
 using CatalogService.Infrastructure.DependencyInjection;
 using CatalogService.Infrastructure.DomainEvents;
@@ -22,6 +21,7 @@ using migApp.Shared.Behaviours;
 using migApp.Shared.Domain.Primitives;
 using migApp.Shared.Grpc;
 using migApp.Shared.Messaging;
+using migApp.Shared.Telemetry;
 using OpenTelemetry;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
@@ -103,6 +103,20 @@ public static class InfrastructureExtensions
 
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<SoftDeletedProductsCleanupOptions>>().Value);
         services.AddScoped<ICleanupSoftDeletedProductsJob, CleanupSoftDeletedProductsJob>();
+
+        services.AddOptions<DeletedSnapshotsCleanupOptions>()
+           .Bind(configuration.GetSection(DeletedSnapshotsCleanupOptions.SectionName))
+           .Validate(
+               o => Cronos.CronExpression.TryParse(o.CronExpression, Cronos.CronFormat.Standard, out _),
+               $"{nameof(DeletedSnapshotsCleanupOptions.CronExpression)} must be a valid 5-field cron expression.")
+           .Validate(o => o.RetentionPeriod > TimeSpan.Zero,
+               $"{nameof(DeletedSnapshotsCleanupOptions.RetentionPeriod)} must be greater than 0.")
+           .Validate(o => o.BatchSize > 0,
+               $"{nameof(DeletedSnapshotsCleanupOptions.BatchSize)} must be greater than 0.")
+           .ValidateOnStart();
+
+        services.AddSingleton(sp => sp.GetRequiredService<IOptions<DeletedSnapshotsCleanupOptions>>().Value);
+        services.AddScoped<ICleanupDeletedSnapshotsJob, CleanupDeletedSnapshotsJob>();
 
         return services;
     }
@@ -225,15 +239,18 @@ public static class InfrastructureExtensions
                     opts.Filter = ctx =>
                         !ctx.Request.Path.StartsWithSegments("/health"))
                 .AddHttpClientInstrumentation()
+                .AddSource(HandlerTelemetry.SourceName)
                 .AddSource("MassTransit")
                 .AddSource("CatalogService"))
             .WithMetrics(metrics => metrics
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation()
+                .AddMeter(HandlerMetrics.MeterName)
                 .AddMeter("MassTransit")
                 .AddMeter(CatalogServiceMetrics.MeterName));
 
+        services.AddSingleton<IHandlerMetrics, HandlerMetrics>();
         services.AddSingleton<ICatalogMetrics, CatalogServiceMetrics>();
         services.AddHostedService<ActiveProductsMetricCollector>();
 

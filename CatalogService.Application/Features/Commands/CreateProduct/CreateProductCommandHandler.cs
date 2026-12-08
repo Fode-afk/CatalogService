@@ -4,9 +4,9 @@ using CatalogService.Application.Interfaces.Metrics;
 using CatalogService.Domain.Contexts;
 using CatalogService.Domain.Errors;
 using CatalogService.Domain.Models;
-using MediatR;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using migApp.Shared.Application.Messaging;
 using migApp.Shared.Results;
 
 namespace CatalogService.Application.Features.Commands.CreateProduct;
@@ -14,7 +14,7 @@ namespace CatalogService.Application.Features.Commands.CreateProduct;
 public sealed class CreateProductCommandHandler(
     IAppDbContext context,
     ICatalogMetrics metrics,
-    TimeProvider timeProvider) : IRequestHandler<CreateProductCommand, Result<ProductWriteAck>>
+    TimeProvider timeProvider) : ICommandHandler<CreateProductCommand, ProductWriteAck>
 {
     public async Task<Result<ProductWriteAck>> Handle(CreateProductCommand request, CancellationToken cancellationToken)
     {
