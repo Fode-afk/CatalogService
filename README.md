@@ -190,6 +190,10 @@ dotnet run --project CatalogService.Api
 
 <!-- TODO: describe unit tests for the aggregate and specifications, and integration tests for handlers and consumers -->
 
+## Contributing
+
+Please read the [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
+
 ---
 
 ## Related services
