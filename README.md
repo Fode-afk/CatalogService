@@ -199,3 +199,7 @@ Please read the [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
 ## Related services
 
 Part of the **MigApp** platform. <!-- TODO: link to the platform repository and sibling services (Order, Inventory, Cart, ...) -->
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request.
