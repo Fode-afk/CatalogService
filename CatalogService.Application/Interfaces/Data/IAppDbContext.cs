@@ -1,7 +1,6 @@
 ﻿using CatalogService.Domain.Models;
 using CatalogService.Domain.Snapshots;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace CatalogService.Application.Interfaces.Data;
 
@@ -17,8 +16,6 @@ public interface IAppDbContext
     DbSet<CharacteristicSnapshot> CharacteristicSnapshots { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
-
-    Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
 
     void ClearChangeTracker();
 }
